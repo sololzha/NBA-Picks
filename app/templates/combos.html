@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>NBA Picks · Combos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/daily.css?v=25">
+<link rel="stylesheet" href="/static/combos-ticket.css?v=26">
+<script>document.documentElement.dataset.theme = 'dark';</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
+  <filter id="nba-ticket-bump">
+    <feTurbulence result="noise" numOctaves="3" baseFrequency="0.72" type="fractalNoise"></feTurbulence>
+    <feSpecularLighting in="noise" result="specular" lighting-color="#f0f7ff" specularExponent="26" specularConstant="0.75" surfaceScale="0.16">
+      <fePointLight z="210" y="90" x="110"></fePointLight>
+    </feSpecularLighting>
+    <feComposite result="noise2" operator="in" in="specular" in2="SourceGraphic"></feComposite>
+    <feBlend mode="screen" in2="noise2" in="SourceGraphic"></feBlend>
+  </filter>
+</svg>
+<main>
+  <header>
+    <div class="topbar">
+      <div>
+        <p class="eyebrow">NBA · Saison 2026–2027</p>
+        <h1>Combos &amp; tickets</h1>
+        <p id="status" role="status">Chargement…</p>
+      </div>
+      <div class="topbar-actions">
+        <a class="navlink" href="/">&larr; Matchs du jour</a>
+      </div>
+    </div>
+  </header>
+  <section>
+    <div class="controls">
+      <label>Journée NBA <select id="day"></select></label>
+    </div>
+    <div id="tickets" class="tickets"></div>
+    <p class="muted" id="disclaimer" style="margin-top:18px;"></p>
+  </section>
+</main>
+<script src="/static/controls.js?v=24"></script>
+<script>
+const daySel = document.getElementById('day');
+const tickets = document.getElementById('tickets');
+const status = document.getElementById('status');
+const disclaimer = document.getElementById('disclaimer');
+const percent = new Intl.NumberFormat('fr-FR', {style:'percent', maximumFractionDigits:1});
+const dateFmt = new Intl.DateTimeFormat('fr-FR', {weekday:'short', day:'numeric', month:'long', timeZone:'UTC'});
+const hour = new Intl.DateTimeFormat('fr-FR', {weekday:'short', hour:'2-digit', minute:'2-digit', timeZone:'Europe/Paris'});
+const TEAM_ABBR = {'Atlanta Hawks':'atl','Boston Celtics':'bos','Brooklyn Nets':'bkn','Charlotte Hornets':'cha','Chicago Bulls':'chi','Cleveland Cavaliers':'cle','Dallas Mavericks':'dal','Denver Nuggets':'den','Detroit Pistons':'det','Golden State Warriors':'gs','Houston Rockets':'hou','Indiana Pacers':'ind','LA Clippers':'lac','Los Angeles Clippers':'lac','Los Angeles Lakers':'lal','Memphis Grizzlies':'mem','Miami Heat':'mia','Milwaukee Bucks':'mil','Minnesota Timberwolves':'min','New Orleans Pelicans':'no','New York Knicks':'ny','Oklahoma City Thunder':'okc','Orlando Magic':'orl','Philadelphia 76ers':'phi','Phoenix Suns':'phx','Portland Trail Blazers':'por','Sacramento Kings':'sac','San Antonio Spurs':'sa','Toronto Raptors':'tor','Utah Jazz':'uta','Washington Wizards':'wsh'};
+function codeFor(name){ const a=TEAM_ABBR[name]; return a ? (a.toUpperCase()==='NO'?'NOP':a.toUpperCase()) : (name||'?').split(' ').map(w=>w[0]).join('').slice(0,3).toUpperCase(); }
+function logoUrl(name){ const a=TEAM_ABBR[name]; return a ? `https://a.espncdn.com/i/teamlogos/nba/500/${a}.png` : null; }
+function teamFallback(name, cls){ const code=codeFor(name); const el=document.createElement('span'); el.className=`team-fallback ${cls||'leg-logo'}`.trim(); el.textContent=code; el.setAttribute('role','img'); el.setAttribute('aria-label', name||code); el.title=name||code; return el; }
+function teamLogo(name, cls){ const url=logoUrl(name); if(!url) return teamFallback(name, cls||'leg-logo'); const img=document.createElement('img'); img.className=cls||'leg-logo'; img.alt=name||''; img.loading='lazy'; img.src=url; img.onerror=()=>{ img.replaceWith(teamFallback(name, cls||'leg-logo')); }; return img; }
+let data;
+function el(tag, text, cls){ const e=document.createElement(tag); if(text!==undefined&&text!==null&&text!=='') e.textContent=text; if(cls) e.className=cls; return e; }
+function probClass(p){ if(!Number.isFinite(p)) return ''; const pct=p*100; if(pct>=80) return ' is-high'; if(pct<58) return ' is-low'; return ''; }
+
+async function load(){
+  try {
+    const d = daySel.value ? `?day=${encodeURIComponent(daySel.value)}` : '';
+    const r = await fetch('/api/combos'+d,{cache:'no-store'});
+    data = await r.json();
+    const prev = daySel.value;
+    const opts = (data.dates||[]).filter(v=>v !== data.dates[0]);
+    daySel.replaceChildren(...opts.map(v=>{ const o=el('option', dateFmt.format(new Date(v+'T00:00:00Z'))); o.value=v; return o; }));
+    if (prev && [...daySel.options].some(o=>o.value===prev)) daySel.value = prev; else daySel.value = data.day;
+    if (prev && prev !== daySel.value) { return load(); }
+    render();
+  } catch(e) { status.textContent = 'Impossible de charger les combos.'; }
+}
+function render(){
+  if(!data) return;
+  const ticketList = data.tickets || [];
+  const degradedCount = ticketList.filter(t => t.degraded).length;
+  status.textContent = `${ticketList.length} ticket(s) proposé(s) pour ${data.day}${degradedCount ? ` · ${degradedCount} en mode dégradé` : ''}.`;
+  disclaimer.textContent = data.disclaimer || '';
+  tickets.replaceChildren();
+  if(!ticketList.length){ tickets.append(el('p','Aucun match disponible pour cette journée, impossible de proposer un combo.','empty')); return; }
+
+  const grid = el('div','', 'nba-tickets-grid');
+  for(const t of ticketList){
+    const ticket = el('article','', 'nba-ticket' + (t.degraded ? ' is-degraded' : ''));
+    ticket.dataset.ticketId = t.key || '';
+    ticket.append(el('div','NBA · 2026','nba-ticket-watermark'));
+
+    const header = el('header','', 'nba-ticket-header');
+    header.append(el('h3', t.label || 'Ticket', 'nba-ticket-title'));
+    header.append(el('span','✁','nba-ticket-cut'));
+    ticket.append(header);
+
+    const body = el('div','', 'nba-ticket-body');
+    const legCount = t.size || (t.legs || []).length;
+    body.append(el('p', t.note ? `${legCount} legs · ${t.note}` : `${legCount} legs`, 'nba-ticket-sub'));
+    if(t.degraded){
+      const reason = (t.warning_reasons||[]).includes('started') ? 'Hors pré-match' : 'Risque élevé';
+      body.append(el('span', `⚠ ${reason}`, 'nba-ticket-warning'));
+    }
+    if(t.warning) body.append(el('p', t.warning, 'nba-ticket-alert'));
+
+    const legs = el('ul','', 'nba-ticket-legs');
+    for(const leg of (t.legs || [])){
+      const row = el('li','', 'nba-ticket-leg');
+      const team = el('div','', 'nba-ticket-team');
+      team.append(teamLogo(leg.pick, 'nba-ticket-logo'));
+      const meta = el('div');
+      meta.append(el('strong', leg.pick));
+      const legTime = leg.start_time ? hour.format(new Date(leg.start_time)) : '';
+      const legStatus = leg.status === 'live' ? ' · En cours' : (leg.status === 'done' ? ' · Terminé' : '');
+      meta.append(el('span', `${leg.match}${legTime ? ' · ' + legTime : ''}${legStatus}`));
+      team.append(meta);
+      row.append(team, el('span', percent.format(leg.probability), 'nba-ticket-prob'));
+      legs.append(row);
+    }
+    body.append(legs);
+    ticket.append(body);
+
+    const footer = el('footer','', 'nba-ticket-footer');
+    const metaRow = el('div','', 'nba-ticket-meta');
+    const prob = el('span'); prob.append(document.createTextNode('Prob. '), el('strong', percent.format(t.combined_probability)));
+    const odds = el('span'); odds.append(document.createTextNode('Cote '), el('strong', `×${t.estimated_decimal_odds}`));
+    metaRow.append(prob, odds);
+    const stub = el('div','', 'nba-ticket-stub');
+    stub.append(el('div','', 'nba-ticket-barcode'));
+    footer.append(metaRow, stub);
+    ticket.append(footer);
+
+    ticket.append(el('div','', 'nba-ticket-bg'));
+    ticket.append(el('div','', 'nba-ticket-glare'));
+    grid.append(ticket);
+  }
+  tickets.append(grid);
+  initTicketTilt(grid);
+}
+
+function initTicketTilt(root){
+  root.querySelectorAll('.nba-ticket').forEach((ticket) => {
+    if(ticket.dataset.bound === 'true') return;
+    ticket.dataset.bound = 'true';
+    ticket.addEventListener('mousemove', (e) => {
+      const rect = ticket.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const rotateY = (px - 0.5) * 12;
+      const rotateX = (0.5 - py) * 12;
+      ticket.style.setProperty('--rx', `${rotateX.toFixed(2)}deg`);
+      ticket.style.setProperty('--ry', `${rotateY.toFixed(2)}deg`);
+      ticket.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+      ticket.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+    });
+    ticket.addEventListener('mouseleave', () => {
+      ticket.style.setProperty('--rx', '0deg');
+      ticket.style.setProperty('--ry', '0deg');
+      ticket.style.setProperty('--mx', '50%');
+      ticket.style.setProperty('--my', '50%');
+    });
+  });
+}
+daySel.addEventListener('change', () => { load(); });
+load();
+</script>
+<script>document.documentElement.dataset.theme = 'dark';</script>
+</body>
+</html>

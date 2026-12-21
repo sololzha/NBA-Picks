@@ -1,18 +1,28 @@
 {
-  "updated_at": "2026-11-13T22:48:26.626676+00:00",
+  "updated_at": "2026-12-21T16:10:47.447777+00:00",
   "teams": {
     "Atlanta Hawks": {
-      "out": 4,
-      "uncertain": 1,
+      "out": 6,
+      "uncertain": 0,
       "other": 0,
       "players": [
+        {
+          "name": "Aaron Wiggins",
+          "status": "Out",
+          "kind": "out"
+        },
         {
           "name": "Mouhamed Gueye",
           "status": "Out",
           "kind": "out"
         },
         {
-          "name": "Keshon Gilbert",
+          "name": "CJ McCollum",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Jalen Johnson",
           "status": "Out",
           "kind": "out"
         },
@@ -20,11 +30,6 @@
           "name": "Asa Newell",
           "status": "Out",
           "kind": "out"
-        },
-        {
-          "name": "Kingston Flemings",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
         },
         {
           "name": "Henri Veesaar",
@@ -39,46 +44,31 @@
       "other": 0,
       "players": [
         {
-          "name": "Paul George",
+          "name": "Neemias Queta",
           "status": "Day-To-Day",
           "kind": "out"
         }
       ]
     },
     "Brooklyn Nets": {
-      "out": 0,
-      "uncertain": 2,
-      "other": 0,
-      "players": [
-        {
-          "name": "Mikel Brown Jr.",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
-        },
-        {
-          "name": "Nolan Traore",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
-        }
-      ]
-    },
-    "Charlotte Hornets": {
-      "out": 3,
+      "out": 1,
       "uncertain": 0,
       "other": 0,
       "players": [
         {
-          "name": "Brandon Miller",
-          "status": "Day-To-Day",
-          "kind": "out"
-        },
-        {
-          "name": "Kon Knueppel",
+          "name": "Nolan Traore",
           "status": "Out",
           "kind": "out"
-        },
+        }
+      ]
+    },
+    "Charlotte Hornets": {
+      "out": 1,
+      "uncertain": 0,
+      "other": 0,
+      "players": [
         {
-          "name": "Dennis Schroder",
+          "name": "Kon Knueppel",
           "status": "Out",
           "kind": "out"
         }
@@ -90,19 +80,19 @@
       "other": 0,
       "players": [
         {
-          "name": "Tobe Awaka",
+          "name": "Noa Essengue",
+          "status": "Day-To-Day",
+          "kind": "uncertain"
+        },
+        {
+          "name": "Nic Claxton",
+          "status": "Day-To-Day",
+          "kind": "uncertain"
+        },
+        {
+          "name": "Jalen Smith",
           "status": "Out",
           "kind": "out"
-        },
-        {
-          "name": "Dailyn Swain",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
-        },
-        {
-          "name": "Norman Powell",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
         },
         {
           "name": "Caleb Wilson",
@@ -112,39 +102,34 @@
       ]
     },
     "Cleveland Cavaliers": {
-      "out": 2,
+      "out": 1,
       "uncertain": 0,
       "other": 0,
       "players": [
         {
-          "name": "Evan Mobley",
-          "status": "Out",
-          "kind": "out"
-        },
-        {
-          "name": "Sam Merrill",
+          "name": "Nae'Qwan Tomlin",
           "status": "Out",
           "kind": "out"
         }
       ]
     },
     "Dallas Mavericks": {
-      "out": 3,
-      "uncertain": 2,
+      "out": 6,
+      "uncertain": 0,
       "other": 0,
       "players": [
         {
-          "name": "Max Christie",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
-        },
-        {
-          "name": "Morez Johnson Jr.",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
-        },
-        {
           "name": "Dereck Lively II",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Kyrie Irving",
+          "status": "Day-To-Day",
+          "kind": "out"
+        },
+        {
+          "name": "Sergio de Larrea",
           "status": "Out",
           "kind": "out"
         },
@@ -154,7 +139,12 @@
           "kind": "out"
         },
         {
-          "name": "Sergio de Larrea",
+          "name": "Jett Howard",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "P.J. Washington",
           "status": "Out",
           "kind": "out"
         }
@@ -166,29 +156,29 @@
       "other": 0,
       "players": [
         {
-          "name": "Julian Strawther",
+          "name": "Trevon Brazile",
           "status": "Out",
           "kind": "out"
         }
       ]
     },
     "Detroit Pistons": {
-      "out": 2,
-      "uncertain": 1,
+      "out": 3,
+      "uncertain": 0,
       "other": 0,
       "players": [
         {
-          "name": "Ugonna Onyenso",
+          "name": "Jalen Duren",
           "status": "Day-To-Day",
-          "kind": "uncertain"
+          "kind": "out"
         },
         {
-          "name": "Isaiah Joe",
+          "name": "Cade Cunningham",
           "status": "Out",
           "kind": "out"
         },
         {
-          "name": "Jalen Duren",
+          "name": "Taurean Prince",
           "status": "Out",
           "kind": "out"
         }
@@ -196,26 +186,16 @@
     },
     "Golden State Warriors": {
       "out": 5,
-      "uncertain": 1,
+      "uncertain": 0,
       "other": 0,
       "players": [
         {
-          "name": "Charles Bassey",
+          "name": "Draymond Green",
           "status": "Day-To-Day",
-          "kind": "uncertain"
-        },
-        {
-          "name": "Stephen Curry",
-          "status": "Out",
           "kind": "out"
         },
         {
-          "name": "Brandon Williams",
-          "status": "Out",
-          "kind": "out"
-        },
-        {
-          "name": "Kristaps Porzingis",
+          "name": "De'Anthony Melton",
           "status": "Out",
           "kind": "out"
         },
@@ -228,45 +208,40 @@
           "name": "Jimmy Butler III",
           "status": "Out",
           "kind": "out"
+        },
+        {
+          "name": "Kristaps Porzingis",
+          "status": "Out",
+          "kind": "out"
         }
       ]
     },
     "Houston Rockets": {
-      "out": 3,
-      "uncertain": 0,
-      "other": 0,
-      "players": [
-        {
-          "name": "Marcus Smart",
-          "status": "Suspension",
-          "kind": "out"
-        },
-        {
-          "name": "Clint Capela",
-          "status": "Out",
-          "kind": "out"
-        },
-        {
-          "name": "Steven Adams",
-          "status": "Out",
-          "kind": "out"
-        }
-      ]
-    },
-    "Indiana Pacers": {
-      "out": 3,
+      "out": 0,
       "uncertain": 2,
       "other": 0,
       "players": [
         {
-          "name": "T.J. McConnell",
+          "name": "Steven Adams",
           "status": "Day-To-Day",
           "kind": "uncertain"
         },
         {
-          "name": "Aaron Nesmith",
+          "name": "Jabari Smith Jr.",
           "status": "Day-To-Day",
           "kind": "uncertain"
+        }
+      ]
+    },
+    "Indiana Pacers": {
+      "out": 4,
+      "uncertain": 0,
+      "other": 0,
+      "players": [
+        {
+          "name": "Braden Smith",
+          "status": "Day-To-Day",
+          "kind": "out"
         },
         {
           "name": "Tyrese Haliburton",
@@ -274,7 +249,7 @@
           "kind": "out"
         },
         {
-          "name": "Johnny Furphy",
+          "name": "Quenton Jackson",
           "status": "Out",
           "kind": "out"
         },
@@ -287,16 +262,21 @@
     },
     "LA Clippers": {
       "out": 4,
-      "uncertain": 0,
+      "uncertain": 1,
       "other": 0,
       "players": [
         {
-          "name": "Brandon Ingram",
+          "name": "Isaiah Jackson",
+          "status": "Day-To-Day",
+          "kind": "uncertain"
+        },
+        {
+          "name": "Yanic Konan Niederhauser",
           "status": "Out",
           "kind": "out"
         },
         {
-          "name": "Yanic Konan Niederhauser",
+          "name": "Aaron Gordon",
           "status": "Out",
           "kind": "out"
         },
@@ -314,48 +294,53 @@
     },
     "Los Angeles Lakers": {
       "out": 0,
-      "uncertain": 4,
+      "uncertain": 2,
       "other": 0,
       "players": [
         {
-          "name": "Quentin Grimes",
+          "name": "Matisse Thybulle",
           "status": "Day-To-Day",
           "kind": "uncertain"
         },
         {
-          "name": "Austin Reaves",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
-        },
-        {
-          "name": "Luka Doncic",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
-        },
-        {
-          "name": "Collin Sexton",
+          "name": "Adou Thiero",
           "status": "Day-To-Day",
           "kind": "uncertain"
         }
       ]
     },
     "Memphis Grizzlies": {
-      "out": 4,
-      "uncertain": 0,
+      "out": 6,
+      "uncertain": 1,
       "other": 0,
       "players": [
+        {
+          "name": "Cameron Boozer",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Karim Lopez",
+          "status": "Out",
+          "kind": "out"
+        },
         {
           "name": "Quinten Post",
           "status": "Out",
           "kind": "out"
         },
         {
-          "name": "Zach Edey",
+          "name": "Lawson Lovering",
+          "status": "Day-To-Day",
+          "kind": "uncertain"
+        },
+        {
+          "name": "Ty Jerome",
           "status": "Out",
           "kind": "out"
         },
         {
-          "name": "Scotty Pippen Jr.",
+          "name": "GG Jackson",
           "status": "Out",
           "kind": "out"
         },
@@ -368,26 +353,63 @@
     },
     "Miami Heat": {
       "out": 1,
-      "uncertain": 1,
+      "uncertain": 0,
       "other": 0,
       "players": [
         {
-          "name": "Klay Thompson",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
-        },
-        {
-          "name": "Pelle Larsson",
+          "name": "Andrew Wiggins",
           "status": "Day-To-Day",
           "kind": "out"
         }
       ]
     },
-    "Minnesota Timberwolves": {
-      "out": 2,
+    "Milwaukee Bucks": {
+      "out": 5,
       "uncertain": 0,
       "other": 0,
       "players": [
+        {
+          "name": "Caris LeVert",
+          "status": "Day-To-Day",
+          "kind": "out"
+        },
+        {
+          "name": "Tyler Herro",
+          "status": "Day-To-Day",
+          "kind": "out"
+        },
+        {
+          "name": "Nate Ament",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Jaime Jaquez Jr.",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Myles Turner",
+          "status": "Out",
+          "kind": "out"
+        }
+      ]
+    },
+    "Minnesota Timberwolves": {
+      "out": 4,
+      "uncertain": 1,
+      "other": 0,
+      "players": [
+        {
+          "name": "Terrence Shannon Jr.",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Bones Hyland",
+          "status": "Day-To-Day",
+          "kind": "uncertain"
+        },
         {
           "name": "Anthony Edwards",
           "status": "Out",
@@ -397,63 +419,100 @@
           "name": "Donte DiVincenzo",
           "status": "Out",
           "kind": "out"
+        },
+        {
+          "name": "Joan Beringer",
+          "status": "Out",
+          "kind": "out"
         }
       ]
     },
     "New Orleans Pelicans": {
-      "out": 5,
+      "out": 3,
       "uncertain": 1,
       "other": 0,
       "players": [
         {
-          "name": "Dejounte Murray",
-          "status": "Out",
-          "kind": "out"
-        },
-        {
-          "name": "Bryce McGowens",
-          "status": "Out",
-          "kind": "out"
-        },
-        {
-          "name": "Yves Missi",
-          "status": "Out",
+          "name": "Trendon Watford",
+          "status": "Day-To-Day",
           "kind": "out"
         },
         {
           "name": "Bennedict Mathurin",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
-        },
-        {
-          "name": "Trey Murphy III",
           "status": "Out",
           "kind": "out"
         },
         {
-          "name": "Trendon Watford",
+          "name": "Karlo Matkovic",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "AJ Johnson",
+          "status": "Day-To-Day",
+          "kind": "uncertain"
+        }
+      ]
+    },
+    "New York Knicks": {
+      "out": 5,
+      "uncertain": 0,
+      "other": 0,
+      "players": [
+        {
+          "name": "Miles McBride",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Landry Shamet",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Jalen Brunson",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Mohamed Diawara",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Jordan Clarkson",
           "status": "Out",
           "kind": "out"
         }
       ]
     },
     "Oklahoma City Thunder": {
-      "out": 5,
-      "uncertain": 1,
+      "out": 7,
+      "uncertain": 0,
       "other": 0,
       "players": [
         {
-          "name": "Thomas Sorber",
-          "status": "Out",
+          "name": "Jaylin Williams",
+          "status": "Day-To-Day",
+          "kind": "out"
+        },
+        {
+          "name": "Alex Caruso",
+          "status": "Day-To-Day",
           "kind": "out"
         },
         {
           "name": "Ajay Mitchell",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
+          "status": "Out",
+          "kind": "out"
         },
         {
-          "name": "Jaylin Williams",
+          "name": "Jalen Williams",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Thomas Sorber",
           "status": "Out",
           "kind": "out"
         },
@@ -466,19 +525,24 @@
           "name": "Chet Holmgren",
           "status": "Out",
           "kind": "out"
-        },
-        {
-          "name": "Jalen Williams",
-          "status": "Out",
-          "kind": "out"
         }
       ]
     },
     "Orlando Magic": {
-      "out": 4,
+      "out": 6,
       "uncertain": 0,
       "other": 0,
       "players": [
+        {
+          "name": "Goga Bitadze",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Noah Penda",
+          "status": "Out",
+          "kind": "out"
+        },
         {
           "name": "Jonathan Isaac",
           "status": "Out",
@@ -490,7 +554,7 @@
           "kind": "out"
         },
         {
-          "name": "Noah Penda",
+          "name": "Franz Wagner",
           "status": "Out",
           "kind": "out"
         },
@@ -502,24 +566,24 @@
       ]
     },
     "Philadelphia 76ers": {
-      "out": 4,
-      "uncertain": 0,
+      "out": 3,
+      "uncertain": 1,
       "other": 0,
       "players": [
         {
-          "name": "LeBron James",
+          "name": "Rayan Rupert",
           "status": "Day-To-Day",
           "kind": "out"
         },
         {
-          "name": "Dominick Barlow",
+          "name": "Joel Embiid",
           "status": "Out",
           "kind": "out"
         },
         {
-          "name": "Adem Bona",
-          "status": "Out",
-          "kind": "out"
+          "name": "Dominick Barlow",
+          "status": "Day-To-Day",
+          "kind": "uncertain"
         },
         {
           "name": "Ariel Hukporti",
@@ -529,14 +593,24 @@
       ]
     },
     "Phoenix Suns": {
-      "out": 1,
-      "uncertain": 1,
+      "out": 4,
+      "uncertain": 0,
       "other": 0,
       "players": [
         {
-          "name": "Drew Timme",
+          "name": "Dillon Brooks",
           "status": "Day-To-Day",
-          "kind": "uncertain"
+          "kind": "out"
+        },
+        {
+          "name": "Koa Peat",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Collin Gillespie",
+          "status": "Out",
+          "kind": "out"
         },
         {
           "name": "Mark Williams",
@@ -546,22 +620,22 @@
       ]
     },
     "Portland Trail Blazers": {
-      "out": 4,
-      "uncertain": 0,
+      "out": 3,
+      "uncertain": 1,
       "other": 0,
       "players": [
         {
-          "name": "Chris Youngblood",
+          "name": "Jrue Holiday",
+          "status": "Day-To-Day",
+          "kind": "uncertain"
+        },
+        {
+          "name": "Damian Lillard",
           "status": "Out",
           "kind": "out"
         },
         {
           "name": "Vit Krejci",
-          "status": "Out",
-          "kind": "out"
-        },
-        {
-          "name": "Ja Morant",
           "status": "Out",
           "kind": "out"
         },
@@ -573,18 +647,13 @@
       ]
     },
     "Sacramento Kings": {
-      "out": 3,
+      "out": 2,
       "uncertain": 0,
       "other": 0,
       "players": [
         {
-          "name": "Precious Achiuwa",
-          "status": "Out",
-          "kind": "out"
-        },
-        {
-          "name": "Maxime Raynaud",
-          "status": "Out",
+          "name": "Keegan Murray",
+          "status": "Day-To-Day",
           "kind": "out"
         },
         {
@@ -595,27 +664,22 @@
       ]
     },
     "San Antonio Spurs": {
-      "out": 2,
-      "uncertain": 2,
+      "out": 3,
+      "uncertain": 0,
       "other": 0,
       "players": [
         {
-          "name": "Devin Vassell",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
-        },
-        {
-          "name": "De'Aaron Fox",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
-        },
-        {
-          "name": "Tobias Harris",
+          "name": "Jayden Quaintance",
           "status": "Out",
           "kind": "out"
         },
         {
-          "name": "Jayden Quaintance",
+          "name": "De'Aaron Fox",
+          "status": "Out",
+          "kind": "out"
+        },
+        {
+          "name": "Keldon Johnson",
           "status": "Out",
           "kind": "out"
         }
@@ -623,16 +687,11 @@
     },
     "Toronto Raptors": {
       "out": 4,
-      "uncertain": 1,
+      "uncertain": 0,
       "other": 0,
       "players": [
         {
-          "name": "Kevin McCullar Jr.",
-          "status": "Day-To-Day",
-          "kind": "uncertain"
-        },
-        {
-          "name": "Trayce Jackson-Davis",
+          "name": "Jakob Poeltl",
           "status": "Day-To-Day",
           "kind": "out"
         },
@@ -647,56 +706,41 @@
           "kind": "out"
         },
         {
-          "name": "Nate Bittle",
+          "name": "Trayce Jackson-Davis",
           "status": "Out",
           "kind": "out"
         }
       ]
     },
     "Utah Jazz": {
-      "out": 4,
+      "out": 2,
       "uncertain": 0,
       "other": 0,
       "players": [
         {
-          "name": "Trey Alexander",
+          "name": "Darryn Peterson",
           "status": "Out",
           "kind": "out"
         },
         {
-          "name": "Lauri Markkanen",
-          "status": "Out",
-          "kind": "out"
-        },
-        {
-          "name": "Jusuf Nurkic",
-          "status": "Out",
-          "kind": "out"
-        },
-        {
-          "name": "Jaren Jackson Jr.",
+          "name": "Josh Green",
           "status": "Out",
           "kind": "out"
         }
       ]
     },
     "Washington Wizards": {
-      "out": 5,
+      "out": 4,
       "uncertain": 0,
       "other": 0,
       "players": [
         {
-          "name": "Bub Carrington",
+          "name": "Tre Johnson",
           "status": "Day-To-Day",
           "kind": "out"
         },
         {
           "name": "Tristan Vukcevic",
-          "status": "Out",
-          "kind": "out"
-        },
-        {
-          "name": "Reece Beekman",
           "status": "Out",
           "kind": "out"
         },

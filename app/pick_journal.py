@@ -90,49 +90,78 @@ def record_picks(picks, published_at):
                 """, (market, published_at.isoformat(), pick["start_time"], json.dumps(payload), game_id))
 
 
+def closing_quote(connection, game_id, market, book, start_time):
+    row = connection.execute("""
+        SELECT line, over_price, under_price, captured_at
+        FROM odds_snapshots
+        WHERE game_id=? AND market=? AND bookmaker=? AND julianday(captured_at) < julianday(?)
+        ORDER BY julianday(captured_at) DESC LIMIT 1
+    """, (game_id, market, book, start_time)).fetchone()
+    if row is None:
+        return None
+    line, over, under, captured_at = row
+    return {"line": line, "over_price": over, "under_price": under, "captured_at": captured_at}
+
+
 def journal_report():
     with closing(journal_connection()) as connection:
         rows = connection.execute("""
             SELECT p.market, p.captured_at, p.payload,
-                   g.game_id, g.game_date, g.home_team, g.away_team, g.home_points, g.away_points
+                   g.game_id, g.game_date, g.home_team, g.away_team, g.home_points, g.away_points, g.start_time
             FROM published_picks p JOIN games g USING (game_id)
             WHERE p.market IN ('winner', 'priced_winner', 'total')
             ORDER BY p.captured_at DESC, g.game_id
         """).fetchall()
     winners, strong, totals, priced_winners, favorites, brier, settled, pending = [], [], [], [], [], [], [], 0
-    for market, captured, raw, game_id, date, home, away, home_score, away_score in rows:
-        if home_score is None or away_score is None:
-            pending += 1
-            continue
-        pick = json.loads(raw)
-        result = dict(market=market, captured_at=captured, game_id=game_id, date=date, home_team=home, away_team=away)
-        if market == "winner":
-            win = pick["pick"] == (home if home_score > away_score else away)
-            winners.append(win)
-            brier.append((pick["pick_probability"] - win) ** 2)
-            if pick.get("winner_tier") == "fort" and pick["eligible"] and pick["tier"] != "no_bet":
-                strong.append(win)
-            result.update(selection=pick["pick"], outcome="win" if win else "loss", probability=pick["pick_probability"])
-            quote = pick.get("moneyline_quote")
-            if quote and current_quote(quote, instant(captured)):
-                side = quote["favorite_side"]
-                if side:
-                    favorites.append(((side == "home") == (home_score > away_score), win))
-        elif market == "priced_winner":
-            win = pick["selection"] == (home if home_score > away_score else away)
-            profit = pick["price"] - 1 if win else -1
-            priced_winners.append(profit)
-            result.update(selection=pick["selection"], outcome="win" if win else "loss",
-                          probability=pick["probability"], price=pick["price"], profit=profit)
-        else:
-            difference = home_score + away_score - pick["line"]
-            if pick["direction"] == "Under":
-                difference = -difference
-            profit = pick["price"] - 1 if difference > 0 else -1 if difference < 0 else 0
-            totals.append(profit)
-            result.update(selection=pick["selection"], outcome="win" if difference > 0 else "loss" if difference < 0 else "push",
-                          probability=pick["probability"], price=pick["price"], profit=profit)
-        settled.append(result)
+    clv_values = []
+    with closing(journal_connection()) as price_db:
+        for market, captured, raw, game_id, date, home, away, home_score, away_score, start_time in rows:
+            if home_score is None or away_score is None:
+                pending += 1
+                continue
+            pick = json.loads(raw)
+            result = dict(market=market, captured_at=captured, game_id=game_id, date=date, home_team=home, away_team=away)
+            if market == "winner":
+                win = pick["pick"] == (home if home_score > away_score else away)
+                winners.append(win)
+                brier.append((pick["pick_probability"] - win) ** 2)
+                if pick.get("winner_tier") == "fort" and pick["eligible"] and pick["tier"] != "no_bet":
+                    strong.append(win)
+                result.update(selection=pick["pick"], outcome="win" if win else "loss", probability=pick["pick_probability"])
+                quote = pick.get("moneyline_quote")
+                if quote and current_quote(quote, instant(captured)):
+                    side = quote["favorite_side"]
+                    if side:
+                        favorites.append(((side == "home") == (home_score > away_score), win))
+            elif market == "priced_winner":
+                win = pick["selection"] == (home if home_score > away_score else away)
+                profit = pick["price"] - 1 if win else -1
+                priced_winners.append(profit)
+                result.update(selection=pick["selection"], outcome="win" if win else "loss",
+                              probability=pick["probability"], price=pick["price"], profit=profit)
+                close = closing_quote(price_db, game_id, "moneyline", pick.get("book"), start_time) if start_time else None
+                if close:
+                    closing_price = close["over_price"] if pick["selection"] == home else close["under_price"]
+                    if isinstance(closing_price, (int, float)) and closing_price > 1 and pick.get("price"):
+                        clv = (pick["price"] / closing_price) - 1
+                        clv_values.append(clv)
+                        result["clv"] = clv
+            else:
+                difference = home_score + away_score - pick["line"]
+                if pick["direction"] == "Under":
+                    difference = -difference
+                profit = pick["price"] - 1 if difference > 0 else -1 if difference < 0 else 0
+                totals.append(profit)
+                result.update(selection=pick["selection"], outcome="win" if difference > 0 else "loss" if difference < 0 else "push",
+                              probability=pick["probability"], price=pick["price"], profit=profit)
+                close = closing_quote(price_db, game_id, "total", pick.get("book"), start_time) if start_time else None
+                if close and pick.get("price"):
+                    closing_price = close["over_price"] if pick["direction"] == "Over" else close["under_price"]
+                    if isinstance(closing_price, (int, float)) and closing_price > 1:
+                        clv = (pick["price"] / closing_price) - 1
+                        clv_values.append(clv)
+                        result["clv"] = clv
+            settled.append(result)
     return {
         "pending": pending,
         "winner_count": len(winners),
@@ -147,17 +176,7 @@ def journal_report():
         "priced_winner_roi": sum(priced_winners) / len(priced_winners) if priced_winners else None,
         "priced_total_count": len(totals),
         "priced_total_roi": sum(totals) / len(totals) if totals else None,
+        "clv_count": len(clv_values),
+        "average_clv": sum(clv_values) / len(clv_values) if clv_values else None,
         "games": settled[:30],
     }
-
-
-def tracked_picks(game_ids):
-    placeholders = ",".join("?" for _ in game_ids)
-    with closing(journal_connection()) as connection:
-        rows = connection.execute(f"""
-            SELECT p.payload, g.home_points, g.away_points
-            FROM published_picks p JOIN games g USING (game_id)
-            WHERE p.market='winner' AND p.game_id IN ({placeholders})
-        """, game_ids)
-        return [dict(json.loads(payload), final_score=[away, home] if home is not None else None)
-                for payload, home, away in rows]

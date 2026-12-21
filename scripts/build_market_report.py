@@ -7,7 +7,7 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.pick_journal import PICK_PUBLICATION_WINDOW, current_quote, instant, write_json
+from app.pick_journal import PICK_PUBLICATION_WINDOW, current_quote, instant, journal_report, write_json
 from app.market import MIN_EXPECTED_RETURN
 from app.database import DATABASE_PATH
 
@@ -51,6 +51,7 @@ def main(persist: bool = True) -> dict:
         "updated_at": datetime.now(timezone.utc).isoformat(),
         "policy": "Cotes relevées depuis moins de 4 h. Signal si rendement estimé ≥ 5 %. Suivi expérimental à mise fixe.",
         "quality": history.get("summary", {}),
+        "journal": journal_report(),
         "catalog": [
             {"market": "Vainqueur", "status": "analyse", "source": "Elo, écart au score et transition de saison", "rule": "cote bookmaker requise pour comparer au marché"},
             {"market": "Total match", "status": "analyse", "source": "projection de total + lignes Pinnacle/FanDuel si disponibles", "rule": "cote et ligne exactes requises"},

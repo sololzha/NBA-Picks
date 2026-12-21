@@ -12,10 +12,10 @@
     "mae": 15.237034035656402
   },
   "holdout": {
-    "games": 1405,
-    "picks": 803,
-    "accuracy": 0.4943960149439601,
-    "mae": 15.474021352313168
+    "games": 1651,
+    "picks": 921,
+    "accuracy": 0.49185667752442996,
+    "mae": 15.34251968503937
   },
   "candidates_tested": 120,
   "enabled": false,

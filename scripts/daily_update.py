@@ -21,6 +21,16 @@ def refresh(module, *arguments):
         return False
 
 
+def has_hoops_key() -> bool:
+    if os.environ.get("HOOPS_API_KEY"):
+        return True
+    if os.name == "nt":
+        result = subprocess.run(["powershell", "-NoProfile", "-Command", "[Environment]::GetEnvironmentVariable('HOOPS_API_KEY','User')"],
+                                capture_output=True, text=True, check=False)
+        return bool((result.stdout or "").strip())
+    return False
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Met à jour les données et les picks NBA.")
     parser.add_argument("--skip-download", action="store_true")
@@ -31,7 +41,7 @@ def main() -> None:
         refresh("scripts.import_hoopr_schedules")
     refresh("scripts.init_db")
     refresh("scripts.sync_injuries")
-    if not args.skip_odds and os.environ.get("HOOPS_API_KEY"):
+    if not args.skip_odds and has_hoops_key():
         refresh("scripts.sync_hoopsapi_odds")
     refresh("scripts.sync_live_scores")
     refresh("scripts.generate_picks")

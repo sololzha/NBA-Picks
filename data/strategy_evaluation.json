@@ -6,9 +6,10 @@
     "2027"
   ],
   "evaluation_from": "2026-10-20",
-  "evaluation_through": "2026-11-12",
+  "evaluation_through": "2026-12-20",
   "odds_snapshots": {
-    "total": 14
+    "moneyline": 44,
+    "total": 58
   },
   "winner": {
     "selected": {
@@ -28,28 +29,28 @@
       "brier": 0.2104035994933272
     },
     "test": {
-      "wins": 119,
-      "count": 174,
-      "accuracy": 0.6839080459770115,
-      "brier": 0.20275415041218828
+      "wins": 266,
+      "count": 416,
+      "accuracy": 0.6394230769230769,
+      "brier": 0.2230448694771291
     },
     "baseline": {
-      "wins": 122,
-      "count": 174,
-      "accuracy": 0.7011494252873564,
-      "brier": 0.19713028684972358
+      "wins": 271,
+      "count": 416,
+      "accuracy": 0.6514423076923077,
+      "brier": 0.2229635695577467
     },
     "since_2025": {
-      "wins": 976,
-      "count": 1409,
-      "accuracy": 0.6926898509581263,
-      "brier": 0.2047011885205692
+      "wins": 1123,
+      "count": 1651,
+      "accuracy": 0.6801938219261053,
+      "brier": 0.20952841802316577
     },
     "baseline_since_2025": {
-      "wins": 976,
-      "count": 1409,
-      "accuracy": 0.6926898509581263,
-      "brier": 0.2050618209903774
+      "wins": 1125,
+      "count": 1651,
+      "accuracy": 0.681405208964264,
+      "brier": 0.21040840751036494
     }
   },
   "total": {
@@ -70,20 +71,54 @@
       "always_under_accuracy": 0.4813614262560778
     },
     "test": {
-      "wins": 107,
-      "count": 174,
-      "accuracy": 0.6149425287356322,
-      "brier": 0.24032420186203654,
-      "mae": 16.102368873710486,
-      "always_under_accuracy": 0.6206896551724138
+      "wins": 245,
+      "count": 416,
+      "accuracy": 0.5889423076923077,
+      "brier": 0.25020002004398506,
+      "mae": 15.865934439389067,
+      "always_under_accuracy": 0.5745192307692307
+    },
+    "adjusted_test": {
+      "wins": 285,
+      "count": 416,
+      "accuracy": 0.6850961538461539,
+      "brier": 0.22006400253675673,
+      "mae": 15.865934439389067,
+      "margin_points": 5
+    },
+    "tests_by_margin": {
+      "0": {
+        "wins": 245,
+        "count": 416,
+        "accuracy": 0.5889423076923077,
+        "brier": 0.25020002004398506,
+        "mae": 15.865934439389067,
+        "always_under_accuracy": 0.5745192307692307
+      },
+      "5": {
+        "wins": 285,
+        "count": 416,
+        "accuracy": 0.6850961538461539,
+        "brier": 0.22006400253675673,
+        "mae": 15.865934439389067,
+        "margin_points": 5
+      },
+      "10": {
+        "wins": 326,
+        "count": 416,
+        "accuracy": 0.7836538461538461,
+        "brier": 0.17064962191519645,
+        "mae": 15.865934439389067,
+        "margin_points": 10
+      }
     },
     "baseline": {
-      "wins": 102,
-      "count": 174,
-      "accuracy": 0.5862068965517241,
-      "brier": 0.2399034326197988,
-      "mae": 15.019540229885063,
-      "always_under_accuracy": 0.6206896551724138
+      "wins": 245,
+      "count": 416,
+      "accuracy": 0.5889423076923077,
+      "brier": 0.25020002004398506,
+      "mae": 15.865934439389067,
+      "always_under_accuracy": 0.5745192307692307
     },
     "promotion_challenger": {
       "wins": 750,
@@ -94,47 +129,13 @@
       "always_under_accuracy": 0.4979757085020243
     },
     "promotion_baseline": {
-      "wins": 744,
+      "wins": 750,
       "count": 1235,
-      "accuracy": 0.6024291497975709,
-      "brier": 0.2370831531674122,
-      "mae": 15.651956140350862,
+      "accuracy": 0.6072874493927125,
+      "brier": 0.24202390238073868,
+      "mae": 16.355813217749116,
       "always_under_accuracy": 0.4979757085020243
     },
-    "reference": "Moyenne des 250 derniers totaux, ramenée au demi-point.",
-    "adjusted_test": {
-      "wins": 118,
-      "count": 174,
-      "accuracy": 0.6781609195402298,
-      "brier": 0.225297584084978,
-      "mae": 16.102368873710486,
-      "margin_points": 5
-    },
-    "tests_by_margin": {
-      "0": {
-        "wins": 107,
-        "count": 174,
-        "accuracy": 0.6149425287356322,
-        "brier": 0.24032420186203654,
-        "mae": 16.102368873710486,
-        "always_under_accuracy": 0.6206896551724138
-      },
-      "5": {
-        "wins": 118,
-        "count": 174,
-        "accuracy": 0.6781609195402298,
-        "brier": 0.225297584084978,
-        "mae": 16.102368873710486,
-        "margin_points": 5
-      },
-      "10": {
-        "wins": 136,
-        "count": 174,
-        "accuracy": 0.7816091954022989,
-        "brier": 0.17151768999653946,
-        "mae": 16.102368873710486,
-        "margin_points": 10
-      }
-    }
+    "reference": "Moyenne des 250 derniers totaux, ramenée au demi-point."
   }
 }

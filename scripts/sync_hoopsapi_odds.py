@@ -27,6 +27,11 @@ PREFERRED_BOOKS = ("pinnacle", "fanduel")
 
 def main() -> None:
     api_key = os.environ.get("HOOPS_API_KEY")
+    if not api_key and os.name == "nt":
+        import subprocess
+        result = subprocess.run(["powershell", "-NoProfile", "-Command", "[Environment]::GetEnvironmentVariable('HOOPS_API_KEY','User')"],
+                                capture_output=True, text=True, check=False)
+        api_key = (result.stdout or "").strip() or None
     if not api_key:
         raise SystemExit("HOOPS_API_KEY est absent. Définis-le temporairement avant de lancer la synchronisation.")
 

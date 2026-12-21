@@ -3,29 +3,61 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>NBA Picks · Matchs du jour</title>
-<link rel="stylesheet" href="/static/daily.css?v=5">
-<script src="/static/daily.js?v=5" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/daily.css?v=25">
+<script>document.documentElement.dataset.theme = 'dark';</script>
+<script src="/static/controls.js?v=24" defer></script>
+<script src="/static/daily.js?v=25" defer></script>
 </head>
 <body>
 <main>
   <header>
-    <p class="eyebrow">NBA · Saison 2026–2027</p>
-    <h1>Matchs du jour</h1>
-    <p id="status" role="status">Chargement des prévisions…</p>
+    <div class="topbar">
+      <div>
+        <p class="eyebrow">NBA · Saison 2026–2027</p>
+        <h1>Matchs du jour</h1>
+        <p id="status" role="status">Chargement des prévisions…</p>
+      </div>
+      <div class="topbar-actions">
+        <a class="navlink" href="/combos">Combos &amp; tickets &rarr;</a>
+      </div>
+    </div>
   </header>
-  <section class="summary" aria-label="Taux historiques">
-    <div><span>Vainqueurs · backtest</span><strong id="winner-rate">—</strong><small id="winner-count"></small></div>
-    <div><span>Over/under · ligne de référence</span><strong id="total-rate">—</strong><small id="total-count"></small></div>
-  </section>
+
   <section aria-label="Prévisions NBA">
     <div class="controls">
       <label>Journée NBA <select id="day"></select></label>
       <label>Marge over/under <select id="margin"><option value="0">0 pt</option><option value="5" selected>5 pts</option><option value="10">10 pts</option></select></label>
       <label>Classer par <select id="sort"><option value="winner">Probabilité vainqueur</option><option value="total">Probabilité over/under</option></select></label>
     </div>
+    <div id="combo" class="combo" aria-label="Combiné ultra safe"></div>
+    <div id="status-filters" class="status-filters" aria-label="Filtrer par statut">
+      <button type="button" class="status-chip" data-filter="all" aria-pressed="true">Tous</button>
+      <button type="button" class="status-chip" data-filter="upcoming" aria-pressed="false">À venir</button>
+      <button type="button" class="status-chip" data-filter="live" aria-pressed="false">En cours</button>
+      <button type="button" class="status-chip" data-filter="done" aria-pressed="false">Terminés</button>
+    </div>
     <div id="games" class="games"></div>
   </section>
 </main>
+
+<div id="sim-modal" class="sim-overlay" hidden aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="sim-backdrop" data-close-modal></div>
+  <div class="sim-dialog">
+    <div class="sim-header">
+      <div>
+        <span class="sim-eyebrow">Simulation Monte Carlo · Niveau équipe</span>
+        <h2 class="sim-title" id="sim-title"></h2>
+      </div>
+      <button type="button" class="sim-close" id="sim-close" data-close-modal aria-label="Fermer la simulation">×</button>
+    </div>
+    <div class="sim-body" id="sim-body"></div>
+  </div>
+</div>
+<script>document.documentElement.dataset.theme = 'dark';</script>
 </body>
 </html>

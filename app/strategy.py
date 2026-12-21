@@ -14,7 +14,7 @@ from app.total_model import RollingTotalModel
 REPORT_PATH = Path(__file__).resolve().parents[1] / "data" / "strategy_evaluation.json"
 DEFAULT_WINNER = dict(home_advantage=70, form_weight=0, back_to_back_weight=0,
                       k_factor=24, season_retention=.65, score_margin=True)
-DEFAULT_TOTAL = dict(window=20, bias_alpha=.01, recent_weight=0, regression=1)
+DEFAULT_TOTAL = dict(window=20, bias_alpha=.01, recent_weight=0, regression=1.25, rating_alpha=0.1)
 TOTAL_MARGIN_POINTS = 5
 TOTAL_MARGIN_OPTIONS = (0, TOTAL_MARGIN_POINTS, 10)
 
