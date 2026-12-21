@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/nba-picks.yml
+      - app/**
   workflow_dispatch:
   schedule:
     - cron: '17 */6 * * *'
@@ -43,25 +44,56 @@ jobs:
           from pathlib import Path
           from shutil import copytree
 
-          from app.main import STATIC_PATH, calendar, home, picks
+          from app.main import STATIC_PATH, calendar, combos, combos_page, home, picks, simulate_game
 
           site = Path('_site')
           api = site / 'api'
-          api.mkdir(parents=True)
+          combos_api = api / 'combos'
+          sim_api = api / 'simulate'
+          combos_api.mkdir(parents=True)
+          sim_api.mkdir(parents=True)
           copytree(STATIC_PATH, site / 'static')
-          (site / 'index.html').write_text(home().replace('"/static/', '"./static/'), encoding='utf-8')
+
+          index_html = home().replace('"/static/', '"./static/').replace('href="/combos"', 'href="./combos.html"')
+          (site / 'index.html').write_text(index_html, encoding='utf-8')
+
+          combos_html = (
+              combos_page()
+              .replace('"/static/', '"./static/')
+              .replace('href="/"', 'href="./index.html"')
+              .replace("'/api/combos'+d", "'./api/combos/' + (d.replace(/^\\?day=/, '') || 'default') + '.json'")
+          )
+          (site / 'combos.html').write_text(combos_html, encoding='utf-8')
+
           script = site / 'static' / 'daily.js'
           source = script.read_text(encoding='utf-8')
           for path, relative in {
               "'/api/picks'": "'./api/picks.json'",
               "'/api/calendar'": "'./api/calendar.json'",
               "'/static/daily-backtest.json'": "'./static/daily-backtest.json'",
+              '`/api/simulate/${encodeURIComponent(game.game_id)}`': '`./api/simulate/${encodeURIComponent(game.game_id)}.json`',
               '5 * 60000': '(6 * 60 + 30) * 60000',
           }.items():
               source = source.replace(path, relative)
           script.write_text(source, encoding='utf-8')
-          for name, payload in {'picks': picks(), 'calendar': calendar()}.items():
+
+          picks_payload = picks()
+          for name, payload in {'picks': picks_payload, 'calendar': calendar()}.items():
               (api / f'{name}.json').write_text(json.dumps(payload, ensure_ascii=False), encoding='utf-8')
+
+          (combos_api / 'default.json').write_text(json.dumps(combos(), ensure_ascii=False), encoding='utf-8')
+          for day in picks_payload.get('dates', []):
+              (combos_api / f'{day}.json').write_text(json.dumps(combos(day=day), ensure_ascii=False), encoding='utf-8')
+
+          for game in picks_payload.get('games', []):
+              gid = game.get('game_id')
+              if not gid:
+                  continue
+              try:
+                  sim = simulate_game(gid)
+                  (sim_api / f'{gid}.json').write_text(json.dumps(sim, ensure_ascii=False), encoding='utf-8')
+              except Exception:
+                  pass
           PY
       - name: Conserver les picks archivés entre les exécutions
         run: |
