@@ -78,15 +78,15 @@ async function load(){
 function render(){
   if(!data) return;
   const ticketList = data.tickets || [];
-  const degradedCount = ticketList.filter(t => t.degraded).length;
-  status.textContent = `${ticketList.length} ticket(s) proposé(s) pour ${data.day}${degradedCount ? ` · ${degradedCount} en mode dégradé` : ''}.`;
+  status.textContent = `${ticketList.length} ticket(s) proposé(s) pour ${data.day}.`;
   disclaimer.textContent = data.disclaimer || '';
   tickets.replaceChildren();
-  if(!ticketList.length){ tickets.append(el('p','Aucun match disponible pour cette journée, impossible de proposer un combo.','empty')); return; }
+  for(const s of (data.skipped || [])) tickets.append(el('p', `Pas de ticket ${s.label} : ${s.reason}`, 'muted'));
+  if(!ticketList.length){ tickets.append(el('p','Aucun combiné assez solide pour cette journée. Les picks sortent 24 h avant les matchs.','empty')); return; }
 
   const grid = el('div','', 'nba-tickets-grid');
   for(const t of ticketList){
-    const ticket = el('article','', 'nba-ticket' + (t.degraded ? ' is-degraded' : ''));
+    const ticket = el('article','', 'nba-ticket');
     ticket.dataset.ticketId = t.key || '';
     ticket.append(el('div','NBA · 2026','nba-ticket-watermark'));
 
@@ -98,12 +98,6 @@ function render(){
     const body = el('div','', 'nba-ticket-body');
     const legCount = t.size || (t.legs || []).length;
     body.append(el('p', t.note ? `${legCount} legs · ${t.note}` : `${legCount} legs`, 'nba-ticket-sub'));
-    if(t.degraded){
-      const reason = (t.warning_reasons||[]).includes('started') ? 'Hors pré-match' : 'Risque élevé';
-      body.append(el('span', `⚠ ${reason}`, 'nba-ticket-warning'));
-    }
-    if(t.warning) body.append(el('p', t.warning, 'nba-ticket-alert'));
-
     const legs = el('ul','', 'nba-ticket-legs');
     for(const leg of (t.legs || [])){
       const row = el('li','', 'nba-ticket-leg');
@@ -112,8 +106,7 @@ function render(){
       const meta = el('div');
       meta.append(el('strong', leg.pick));
       const legTime = leg.start_time ? hour.format(new Date(leg.start_time)) : '';
-      const legStatus = leg.status === 'live' ? ' · En cours' : (leg.status === 'done' ? ' · Terminé' : '');
-      meta.append(el('span', `${leg.match}${legTime ? ' · ' + legTime : ''}${legStatus}`));
+      meta.append(el('span', `${leg.match}${legTime ? ' · ' + legTime : ''}${leg.price ? ` · ${leg.book} ${leg.price.toFixed(2)}` : ''}`));
       team.append(meta);
       row.append(team, el('span', percent.format(leg.probability), 'nba-ticket-prob'));
       legs.append(row);
@@ -124,8 +117,12 @@ function render(){
     const footer = el('footer','', 'nba-ticket-footer');
     const metaRow = el('div','', 'nba-ticket-meta');
     const prob = el('span'); prob.append(document.createTextNode('Prob. '), el('strong', percent.format(t.combined_probability)));
-    const odds = el('span'); odds.append(document.createTextNode('Cote '), el('strong', `×${t.estimated_decimal_odds}`));
+    const odds = el('span'); odds.append(document.createTextNode('Cote mini '), el('strong', `×${t.minimum_odds.toFixed(2)}`));
     metaRow.append(prob, odds);
+    const real = t.market_odds
+      ? `Cote relevée ×${t.market_odds.toFixed(2)} · rendement estimé ${t.expected_return >= 0 ? '+' : ''}${percent.format(t.expected_return)}`
+      : 'Pas de cote relevée : compare avec ton bookmaker.';
+    body.append(el('p', real, 'nba-ticket-sub'));
     const stub = el('div','', 'nba-ticket-stub');
     stub.append(el('div','', 'nba-ticket-barcode'));
     footer.append(metaRow, stub);

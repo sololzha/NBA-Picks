@@ -18,9 +18,10 @@ from fastapi.staticfiles import StaticFiles
 
 from app.database import DATABASE_PATH
 from app.pick_journal import PICK_PUBLICATION_WINDOW, active_pick, instant
+from app import value
 from app.strategy import load_strategy, total_reference_options
 from datetime import datetime, timedelta, timezone
-from math import erf, sqrt
+from math import ceil, erf, sqrt
 from random import gauss
 from zoneinfo import ZoneInfo
 
@@ -123,9 +124,44 @@ def combos_page() -> str:
     return COMBOS_TEMPLATE_PATH.read_text(encoding="utf-8")
 
 
+@app.get("/paris", response_class=HTMLResponse)
+def paris_page() -> str:
+    """Serve the paper-betting page."""
+    return (TEMPLATE_PATH.parent / "paris.html").read_text(encoding="utf-8")
+
+
+@app.get("/api/paris")
+def paris() -> dict:
+    return value.dashboard()
+
+
+@app.post("/api/paris/relever")
+def paris_sync(_: dict = Body(...)) -> dict:
+    return {"message": value.sync(force=True)}
+
+
+@app.post("/api/paris/verifier")
+def paris_check(game_id: str = Body(...), side: str = Body(...), odds: float = Body(...),
+                reference_home: float = Body(...), reference_away: float = Body(...)) -> dict:
+    try:
+        return value.check_bet(game_id, side, odds, reference_home, reference_away)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+
+@app.post("/api/paris/ajouter")
+def paris_add(game_id: str = Body(...), side: str = Body(...), odds: float = Body(...),
+              reference_home: float = Body(...), reference_away: float = Body(...)) -> dict:
+    try:
+        return value.add_manual_bet("Betclic", game_id=game_id, side=side, odds=odds,
+                                    reference_home=reference_home, reference_away=reference_away)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "stage": "nba-daily-board-v4"}
+    return {"status": "ok", "stage": "nba-daily-board-v6"}
 
 
 @app.get("/api/picks")
@@ -217,7 +253,7 @@ def picks() -> dict:
     safe_combos = {}
     for day in dates:
         day_games = [game for game in games if game["date"] == day]
-        tickets = _combo_tickets(day_games)
+        tickets, _ = _combo_board(day_games)
         for ticket in tickets:
             safe_combos.setdefault(day, {})[ticket["key"]] = ticket
 
@@ -377,12 +413,23 @@ def _leg_status(game: dict) -> str:
     return "upcoming"
 
 
+# Seuils choisis en rejouant les saisons 2025-26 et 2026-27 : (clé, nom, picks, probabilité mini par pick, ROI 2018-2026).
+COMBO_SPECS = (
+    ("ultra_safe", "Ultra safe", 2, .80, "-7,8 %"),
+    ("safe", "Safe", 3, .75, "-10,2 %"),
+    ("equilibre", "Équilibré", 4, .70, "-15,8 %"),
+)
+
+
 def _winner_leg(game: dict) -> dict | None:
-    pick = game.get("pick")
-    prob = game.get("pick_probability")
+    """Return a pregame winner leg, or None when the model itself advises no bet."""
+    pick, prob = game.get("pick"), game.get("pick_probability")
     if not pick or not isinstance(prob, (int, float)):
         return None
-    st = _leg_status(game)
+    if _leg_status(game) != "upcoming" or game.get("status") or not game.get("eligible"):
+        return None
+    quote = game.get("moneyline_quote") or {}
+    price = quote.get("price") if quote.get("selection") == pick else None
     return {
         "game_id": game["game_id"],
         "match": f"{game['away_team']} - {game['home_team']}",
@@ -390,149 +437,43 @@ def _winner_leg(game: dict) -> dict | None:
         "selection": pick,
         "market": "winner",
         "probability": float(prob),
+        "price": price,
+        "book": quote.get("book") if price else None,
         "start_time": game.get("start_time"),
-        "status": st,
+        "status": "upcoming",
         "home_team": game.get("home_team"),
         "away_team": game.get("away_team"),
         "date": game.get("date"),
     }
 
 
-def _total_leg(game: dict, margin: str = "10") -> dict | None:
-    total = game.get("total") or {}
-    refs = total.get("references") or {}
-    ref = refs.get(margin) or refs.get("5") or refs.get("0") or total.get("reference")
-    if not ref or not ref.get("selection") or not isinstance(ref.get("probability"), (int, float)):
-        sel = total.get("display_pick")
-        prob = total.get("pick_probability")
-        line = total.get("pick_line") or (total.get("reference") or {}).get("line")
-        if not sel or not isinstance(prob, (int, float)):
-            return None
-        ref = {"selection": sel, "probability": prob, "line": line, "direction": sel.split(" ")[0] if isinstance(sel, str) else None}
-    st = _leg_status(game)
-    selection = ref["selection"]
-    return {
-        "game_id": game["game_id"],
-        "match": f"{game['away_team']} - {game['home_team']}",
-        "pick": selection,
-        "selection": selection,
-        "market": "total",
-        "line": ref.get("line"),
-        "direction": ref.get("direction"),
-        "probability": float(ref["probability"]),
-        "start_time": game.get("start_time"),
-        "status": st,
-        "home_team": game.get("home_team"),
-        "away_team": game.get("away_team"),
-        "date": game.get("date"),
-    }
-
-
-def _rank_legs(legs: list[dict]) -> list[dict]:
-    status_rank = {"upcoming": 0, "live": 1, "done": 2}
-    return sorted(legs, key=lambda leg: (status_rank.get(leg.get("status"), 9), -leg.get("probability", 0), leg.get("start_time") or "", leg.get("game_id") or ""))
-
-
-def _combo_tickets(day_games: list[dict]) -> list[dict]:
-    winner_legs = [leg for game in day_games if (leg := _winner_leg(game))]
-    total_legs = [leg for game in day_games if (leg := _total_leg(game))]
-    pregame_winners = [leg for leg in winner_legs if leg["status"] == "upcoming"]
-    ranked_winners = _rank_legs(pregame_winners) + [leg for leg in _rank_legs(winner_legs) if leg["status"] != "upcoming"]
-    seen = set()
-    winner_pool = []
-    for leg in ranked_winners:
-        k = (leg["game_id"], leg["market"])
-        if k in seen:
+def _combo_board(day_games: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Build tickets that meet their threshold; explain the ones that do not."""
+    legs = sorted((leg for game in day_games if (leg := _winner_leg(game))),
+                  key=lambda leg: (-leg["probability"], leg["start_time"] or "", leg["game_id"]))
+    tickets, skipped = [], []
+    for key, label, size, minimum, past_roi in COMBO_SPECS:
+        solid = [leg for leg in legs if leg["probability"] >= minimum]
+        if len(solid) < size:
+            skipped.append({"key": key, "label": label,
+                            "reason": f"{len(solid)} pick(s) à {minimum:.0%} ou plus, il en faut {size}."})
             continue
-        seen.add(k)
-        winner_pool.append(leg)
-    total_pool = _rank_legs(total_legs)
-
-    tickets = []
-    specs = [
-        ("ultra_safe", "Ultra safe", "Les picks les plus sûrs disponibles.", 2),
-        ("safe", "Safe", "3 picks solides (ou les meilleurs disponibles).", 3),
-        ("equilibre", "Équilibré", "4 picks pour un ticket plus ambitieux.", 4),
-    ]
-    for key, label, note, size in specs:
-        chosen = []
-        used = set()
-        for leg in winner_pool:
-            if len(chosen) >= size:
-                break
-            k = (leg["game_id"], leg["market"])
-            if k in used:
-                continue
-            chosen.append(leg)
-            used.add(k)
-        if len(chosen) < size:
-            for leg in total_pool:
-                if len(chosen) >= size:
-                    break
-                k = (leg["game_id"], leg["market"])
-                game_key = leg["game_id"]
-                if k in used or any(c["game_id"] == game_key for c in chosen):
-                    continue
-                chosen.append(leg)
-                used.add(k)
-        if len(chosen) < size:
-            for leg in total_pool:
-                if len(chosen) >= size:
-                    break
-                k = (leg["game_id"], leg["market"])
-                if k in used:
-                    continue
-                chosen.append(leg)
-                used.add(k)
-
-        if len(chosen) < 1:
-            continue
-        combined = 1.0
+        chosen = solid[:size]
+        combined, market_odds = 1.0, 1.0
         for leg in chosen:
-            combined *= float(leg["probability"])
-        reasons = []
-        if any(leg.get("status") in {"live", "done"} for leg in chosen):
-            reasons.append("started")
-        if any(float(leg.get("probability", 0)) < 0.60 for leg in chosen):
-            reasons.append("low_probability")
-        if combined < 0.35:
-            reasons.append("low_combined")
-        if len(chosen) < size:
-            reasons.append("incomplete")
-        degraded = bool(reasons)
-        warning = None
-        if degraded:
-            if "started" in reasons:
-                warning = "Proposition forcée : certains matchs ont déjà démarré/terminé ou présentent un risque élevé. À titre indicatif uniquement."
-            else:
-                warning = "Proposition forcée : probabilités faibles / ticket incomplet. À titre indicatif uniquement."
+            combined *= leg["probability"]
+            market_odds = market_odds * leg["price"] if market_odds and leg["price"] else None
         tickets.append({
-            "key": key,
-            "label": label,
-            "note": note,
-            "size": len(chosen),
-            "requested_size": size,
-            "legs": [{
-                "game_id": leg["game_id"],
-                "match": leg["match"],
-                "pick": leg["pick"],
-                "selection": leg.get("selection", leg["pick"]),
-                "market": leg.get("market", "winner"),
-                "line": leg.get("line"),
-                "probability": leg["probability"],
-                "start_time": leg.get("start_time"),
-                "status": leg.get("status"),
-                "home_team": leg.get("home_team"),
-                "away_team": leg.get("away_team"),
-                "date": leg.get("date"),
-            } for leg in chosen],
+            "key": key, "label": label,
+            "note": f"Chaque pick à {minimum:.0%} ou plus. Aux cotes passées, ce type de combiné a perdu : ROI {past_roi}.",
+            "size": size, "legs": chosen,
             "combined_probability": combined,
-            "estimated_decimal_odds": round(1 / combined, 2) if combined > 0 else None,
-            "degraded": degraded,
-            "warning": warning,
-            "warning_reasons": reasons,
+            # Arrondi au-dessus : sous cette cote, le ticket est perdant selon le modèle.
+            "minimum_odds": ceil(100 / combined) / 100,
+            "market_odds": round(market_odds, 2) if market_odds else None,
+            "expected_return": combined * market_odds - 1 if market_odds else None,
         })
-    return tickets
+    return tickets, skipped
 
 
 @app.get("/api/combos")
@@ -541,13 +482,13 @@ def combos(day: str | None = None) -> dict:
     payload = picks()
     target = day or payload["today"]
     day_games = [game for game in payload["games"] if game["date"] == target]
-    tickets = _combo_tickets(day_games)
+    tickets, skipped = _combo_board(day_games)
     return {
         "day": target,
         "dates": payload["dates"],
         "tickets": tickets,
-        "has_degraded": any(t.get("degraded") for t in tickets),
-        "disclaimer": "Probabilités et cotes estimées par le modèle (cote juste = 1/probabilité). Ce n'est pas une garantie ni une cote bookmaker réelle.",
+        "skipped": skipped,
+        "disclaimer": "Probabilités estimées par le modèle, sans garantie. Compare la cote de ton bookmaker à la cote mini : en dessous, le ticket est perdant selon le modèle.",
     }
 
 

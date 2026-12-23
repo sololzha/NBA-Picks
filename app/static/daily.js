@@ -403,17 +403,12 @@ function render() {
   combo.replaceChildren();
   const comboData = !history ? (payload.safe_combos?.[day.value]?.ultra_safe || payload.safe_combos?.[day.value]?.safe || null) : null;
   if (comboData) {
-    const card = node('section', '', 'combo-card' + (comboData.degraded ? ' is-degraded' : ''));
+    const card = node('section', '', 'combo-card');
     const header = node('div', '', 'combo-header');
     header.append(node('h2', comboData.label || 'Combiné ultra safe'));
-    header.append(node('span', comboData.degraded ? 'À titre indicatif' : 'Le plus prudent', 'combo-badge' + (comboData.degraded ? ' is-warn' : '')));
-    if (comboData.degraded) header.append(node('span', (comboData.warning_reasons||[]).includes('started') ? '⚠️ Hors pré-match' : '⚠️ Risque élevé', 'warn-pill'));
+    header.append(node('span', 'Le plus prudent', 'combo-badge'));
     card.append(header);
     card.append(node('p', comboData.note || 'Les meilleurs picks disponibles pour cette journée.'));
-    if (comboData.warning) {
-      const alert = node('div', comboData.warning, 'combo-alert');
-      card.append(alert);
-    }
     const legs = node('div', '', 'combo-legs');
     for (const leg of comboData.legs || []) {
       const row = node('div', '', 'combo-leg');
@@ -430,7 +425,7 @@ function render() {
     }
     card.append(legs);
     const foot = node('div', '', 'combo-footer');
-    foot.append(node('div', `Probabilité combinée estimée : ${percent.format(comboData.combined_probability)}`, 'combo-total'));
+    foot.append(node('div', `Probabilité combinée estimée : ${percent.format(comboData.combined_probability)} · cote mini ×${comboData.minimum_odds.toFixed(2)}`, 'combo-total'));
     foot.append(node('div', 'Estimation modèle, pas une garantie.', 'combo-note'));
     card.append(foot);
 
