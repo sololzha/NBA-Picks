@@ -32,6 +32,7 @@ function render() {
   $('status').textContent = !sync.has_key
     ? 'Relevé automatique inactif : clé The Odds API absente.'
     : [sync.last_success ? `Cotes relevées ${when.format(new Date(sync.last_success))}` : 'Premier relevé en attente', sync.message, sync.remaining ? `${Number(sync.remaining)} relevés restants ce mois-ci` : null].filter(Boolean).join(' · ');
+  if (!sync.last_success || Date.now() - Date.parse(sync.last_success) > 24 * 3600000) $('status').textContent = `Relevé en retard : ${$('status').textContent}`;
   $('refresh').hidden = PUBLISHED || !sync.has_key;
   $('manual').hidden = PUBLISHED;
 

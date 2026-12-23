@@ -8,23 +8,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/daily.css?v=25">
+<link rel="stylesheet" href="/static/daily.css?v=30">
 <script>document.documentElement.dataset.theme = 'dark';</script>
 <script src="/static/controls.js?v=24" defer></script>
-<script src="/static/daily.js?v=26" defer></script>
+<script src="/static/daily.js?v=30" defer></script>
 </head>
 <body>
 <main>
   <header>
     <div class="topbar">
       <div>
-        <p class="eyebrow">NBA · Saison 2026–2027</p>
+        <p class="eyebrow">NBA · Saison {{saison}}</p>
         <h1>Matchs du jour</h1>
         <p id="status" role="status">Chargement des prévisions…</p>
       </div>
       <div class="topbar-actions">
         <a class="navlink" href="/paris">Paris fictifs &rarr;</a>
-        <a class="navlink" href="/combos">Combos &amp; tickets &rarr;</a>
       </div>
     </div>
   </header>
@@ -32,10 +31,8 @@
   <section aria-label="Prévisions NBA">
     <div class="controls">
       <label>Journée NBA <select id="day"></select></label>
-      <label>Marge over/under <select id="margin"><option value="0">0 pt</option><option value="5" selected>5 pts</option><option value="10">10 pts</option></select></label>
-      <label>Classer par <select id="sort"><option value="winner">Probabilité vainqueur</option><option value="total">Probabilité over/under</option></select></label>
     </div>
-    <div id="combo" class="combo" aria-label="Combiné ultra safe"></div>
+    <div id="combo" class="combo" aria-label="Paris du jour"></div>
     <div id="status-filters" class="status-filters" aria-label="Filtrer par statut">
       <button type="button" class="status-chip" data-filter="all" aria-pressed="true">Tous</button>
       <button type="button" class="status-chip" data-filter="upcoming" aria-pressed="false">À venir</button>

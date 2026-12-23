@@ -1,5 +1,8 @@
 """Small, dependency-free SQLite foundation for the first data import."""
 
+from __future__ import annotations
+
+from datetime import date
 import sqlite3
 from pathlib import Path
 
@@ -71,6 +74,12 @@ CREATE TABLE IF NOT EXISTS live_game_snapshots (
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 """
+
+
+def current_season(today: date | None = None) -> int:
+    """Année de fin de la saison NBA ; elle change en septembre, avant la reprise."""
+    today = today or date.today()
+    return today.year + (today.month >= 9)
 
 
 def initialise_database() -> Path:

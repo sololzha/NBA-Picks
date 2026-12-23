@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/daily.css?v=25">
+<link rel="stylesheet" href="/static/daily.css?v=30">
 <link rel="stylesheet" href="/static/combos-ticket.css?v=26">
 <script>document.documentElement.dataset.theme = 'dark';</script>
 </head>
@@ -27,7 +27,7 @@
   <header>
     <div class="topbar">
       <div>
-        <p class="eyebrow">NBA · Saison 2026–2027</p>
+        <p class="eyebrow">NBA · Saison {{saison}}</p>
         <h1>Combos &amp; tickets</h1>
         <p id="status" role="status">Chargement…</p>
       </div>
@@ -88,7 +88,7 @@ function render(){
   for(const t of ticketList){
     const ticket = el('article','', 'nba-ticket');
     ticket.dataset.ticketId = t.key || '';
-    ticket.append(el('div','NBA · 2026','nba-ticket-watermark'));
+    ticket.append(el('div','NBA','nba-ticket-watermark'));
 
     const header = el('header','', 'nba-ticket-header');
     header.append(el('h3', t.label || 'Ticket', 'nba-ticket-title'));

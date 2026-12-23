@@ -1,12 +1,16 @@
 const day = document.querySelector('#day');
-const sort = document.querySelector('#sort');
-const margin = document.querySelector('#margin');
 const games = document.querySelector('#games');
 const combo = document.querySelector('#combo');
 const status = document.querySelector('#status');
 const percent = new Intl.NumberFormat('fr-FR', {style: 'percent', maximumFractionDigits: 1});
 const date = new Intl.DateTimeFormat('fr-FR', {weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC'});
 const hour = new Intl.DateTimeFormat('fr-FR', {weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris'});
+// Prix du marché et paris fictifs du dernier relevé.
+const PARIS_URL = ['127.0.0.1', 'localhost'].includes(location.hostname)
+  ? '/api/paris' : 'https://raw.githubusercontent.com/sololzha/NBA-Picks/main/data/paris.json';
+const MARKET_MAX_AGE = 12 * 3600000;
+const odds = new Intl.NumberFormat('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+let paris = null;
 let payload;
 let lastToday;
 let statusFilter = 'all';
@@ -62,9 +66,6 @@ function initStatusFilters() {
       gamesEl._filterTimer = setTimeout(applyStatusFilter, 0);
     }).observe(gamesEl, { childList: true });
   }
-}
-if (['0', '5', '10'].includes(localStorage.getItem('nba-total-margin'))) {
-  margin.value = localStorage.getItem('nba-total-margin');
 }
 const nbaDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' });
 
@@ -178,9 +179,6 @@ function renderSimulationModal(game, data) {
   badges.append(simPill('Total projeté :', `${data.projected_score.total} pts`, 'is-dark'));
   const margin = data.projected_score.margin_home;
   badges.append(simPill('Marge estimée (dom.) :', `${margin > 0 ? '+' : ''}${margin} pts`));
-  if (Number.isFinite(data.total.reference_line) && Number.isFinite(data.total.over_probability_sim)) {
-    badges.append(simPill(`Over ${data.total.reference_line} (sim.) :`, percent.format(data.total.over_probability_sim), 'is-volt'));
-  }
   hero.append(scoreLine, badges);
   simBody.append(hero);
 
@@ -220,7 +218,8 @@ function renderSimulationModal(game, data) {
     simBody.append(zSection);
   }
 
-  simBody.append(node('p', data.players_note || 'Simulation effectuée au niveau équipe (score total et probabilités).', 'sim-footnote'));
+  simBody.append(node('p', 'Simulation du modèle seul : elle ignore les blessures et les cotes. Ne t’en sers pas pour parier.', 'sim-footnote'));
+  simBody.append(node('p', data.players_note || 'Simulation effectuée au niveau équipe.', 'sim-footnote'));
 }
 
 async function showSimulation(game, button) {
@@ -320,7 +319,7 @@ function makePickBox(market, label, probability, reason, result) {
   return box;
 }
 
-function buildRow(game, history, reference, score) {
+function buildRow(game, history, score) {
   const row = node('article', '', 'match-row');
   const start = new Date(game.start_time || '');
   const time = Number.isFinite(start.getTime()) ? hour.format(start) : 'Horaire à confirmer';
@@ -368,31 +367,53 @@ function buildRow(game, history, reference, score) {
 
   const picks = node('div', '', 'row-picks');
   const winnerResult = history ? pickResult(game, game.pick, score, 'winner') : null;
-  picks.append(makePickBox('winner', `Vainqueur · ${shortTeam(game.pick)}`, game.pick_probability, game.no_bet_reason, winnerResult));
-
-  const totalSelection = reference?.selection ? reference : null;
-  const totalResult = history ? pickResult(game, totalSelection, score, 'total') : null;
-  const totalLabel = totalSelection ? totalSelection.selection : 'Over / Under · —';
-  picks.append(makePickBox('total', totalLabel, reference?.probability, game.no_bet_reason, totalResult));
+  const source = history ? '' : game.from_market ? ' · marché' : ' · modèle';
+  picks.append(makePickBox('winner', `${shortTeam(game.pick)}${source}`, game.pick_probability, game.no_bet_reason, winnerResult));
 
   main.append(matchup, picks);
   row.append(top, main);
   return row;
 }
 
+/* Le marché est plus précis que le modèle et tient compte des blessures connues. */
+function withMarket(game) {
+  const found = paris?.games?.find(item => item.game_id === game.game_id);
+  const home = found?.market_home_probability;
+  if (game.status || !Number.isFinite(home) || Date.now() - Date.parse(found.reference.captured_at) > MARKET_MAX_AGE) return game;
+  return {...game, pick: home >= .5 ? game.home_team : game.away_team, pick_probability: Math.max(home, 1 - home), from_market: true};
+}
+
+function betCard() {
+  const card = node('section', '', 'combo-card');
+  const header = node('div', '', 'combo-header');
+  header.append(node('h2', 'Paris du jour'), node('span', 'Fictif', 'combo-badge'));
+  card.append(header);
+  const last = Date.parse(paris?.sync?.last_success);
+  const open = (paris?.bets || []).filter(bet => bet.origin === 'auto' && bet.outcome === 'en attente' && Date.parse(bet.start_time) > Date.now());
+  const legs = node('div', '', 'combo-legs');
+  for (const bet of open) {
+    const leg = node('div', '', 'combo-leg'), left = node('div', '', 'combo-leg-team'), meta = node('div');
+    meta.append(node('strong', `${bet.selection} à ${odds.format(bet.odds)} · ${bet.book} (mini ${odds.format((1 + paris.rules.min_edge) / bet.fair_probability)})`),
+      node('span', `${bet.match} · ${hour.format(new Date(bet.start_time))}`));
+    left.append(teamLogo(bet.selection, 'leg-logo'), meta);
+    leg.append(left);
+    legs.append(leg);
+  }
+  if (open.length) card.append(legs);
+  const stale = !Number.isFinite(last) || Date.now() - last > 24 * 3600000;
+  card.append(node('div', stale ? 'Relevé des cotes en retard : ne te fie pas à cette liste.'
+    : open.length ? 'À refuser si la cote est passée sous le mini.' : 'Aucune cote assez haute pour l’instant : mieux vaut ne pas jouer.', 'combo-total'));
+  return card;
+}
+
 function render() {
   if (!payload) return;
   const history = day.value === payload.yesterday;
-  const totalPick = game => {
-    const reference = game.total?.reference;
-    return game.total?.references?.[margin.value] ?? (reference && Number(margin.value) === (reference.margin_points ?? 0) ? reference : null);
-  };
-  const metric = sort.value === 'total' ? game => totalPick(game)?.probability ?? -1 : game => game.pick_probability;
   const now = Date.now();
   const slate = payload.games.filter(game => game.date === day.value).map(game =>
     !game.status && Date.parse(game.start_time) - now > 24 * 3600000
-      ? {...game, outside_window: true} : game);
-  const ranked = slate.filter(game => game.pick && game.total).sort((a, b) => metric(b) - metric(a));
+      ? {...game, outside_window: true} : game).map(withMarket);
+  const ranked = slate.filter(game => game.pick).sort((a, b) => b.pick_probability - a.pick_probability);
   status.textContent = `${slate.length} match${slate.length === 1 ? '' : 's'} · horaires de Paris`;
   const generated = history ? NaN : Date.parse(payload.generated_at);
   if (Number.isFinite(generated)) {
@@ -401,42 +422,12 @@ function render() {
   }
 
   combo.replaceChildren();
-  const comboData = !history ? (payload.safe_combos?.[day.value]?.ultra_safe || payload.safe_combos?.[day.value]?.safe || null) : null;
-  if (comboData) {
-    const card = node('section', '', 'combo-card');
-    const header = node('div', '', 'combo-header');
-    header.append(node('h2', comboData.label || 'Combiné ultra safe'));
-    header.append(node('span', 'Le plus prudent', 'combo-badge'));
-    card.append(header);
-    card.append(node('p', comboData.note || 'Les meilleurs picks disponibles pour cette journée.'));
-    const legs = node('div', '', 'combo-legs');
-    for (const leg of comboData.legs || []) {
-      const row = node('div', '', 'combo-leg');
-      const left = node('div', '', 'combo-leg-team');
-      left.append(teamLogo(leg.pick, 'leg-logo'));
-      const meta = node('div');
-      meta.append(node('strong', leg.pick));
-      const legTime = leg.start_time ? hour.format(new Date(leg.start_time)) : '';
-      const legStatus = leg.status === 'live' ? ' · En cours' : (leg.status === 'done' ? ' · Terminé' : '');
-      meta.append(node('span', `${leg.match}${legTime ? ' · ' + legTime : ''}${legStatus}`));
-      left.append(meta);
-      row.append(left, node('span', percent.format(leg.probability), 'probability' + probClass(leg.probability)));
-      legs.append(row);
-    }
-    card.append(legs);
-    const foot = node('div', '', 'combo-footer');
-    foot.append(node('div', `Probabilité combinée estimée : ${percent.format(comboData.combined_probability)} · cote mini ×${comboData.minimum_odds.toFixed(2)}`, 'combo-total'));
-    foot.append(node('div', 'Estimation modèle, pas une garantie.', 'combo-note'));
-    card.append(foot);
-
-    combo.append(card);
-  }
+  if (!history) combo.append(betCard());
 
   games.replaceChildren();
-  for (const game of [...ranked, ...slate.filter(game => !game.pick || !game.total)]) {
-    const reference = totalPick(game);
+  for (const game of [...ranked, ...slate.filter(game => !game.pick)]) {
     const score = game.final_score;
-    games.append(buildRow(game, history, reference, score));
+    games.append(buildRow(game, history, score));
   }
   if (!slate.length) games.append(node('p', 'Aucun match programmé pour cette journée.', 'empty'));
   initStatusFilters();
@@ -445,7 +436,8 @@ function render() {
 
 async function refresh() {
   try {
-    const data = await getJson('/api/picks');
+    const [data, market] = await Promise.all([getJson('/api/picks'), getJson(PARIS_URL).catch(() => paris)]);
+    paris = market;
     payload = Array.isArray(data.games) && Array.isArray(data.dates) ? data : await legacyBoard(data);
     if (!payload.backtest?.totals_by_margin) {
       const snapshot = await getJson('/static/daily-backtest.json').catch(() => null);
@@ -507,10 +499,5 @@ async function legacyBoard(data) {
 }
 
 day.addEventListener('change', render);
-sort.addEventListener('change', render);
-margin.addEventListener('change', () => {
-  localStorage.setItem('nba-total-margin', margin.value);
-  render();
-});
 refresh();
 setInterval(refresh, 60000);

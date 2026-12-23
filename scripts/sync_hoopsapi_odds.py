@@ -42,7 +42,7 @@ def main() -> None:
     with sqlite3.connect(DATABASE_PATH) as connection:
         scheduled = connection.execute(
             """SELECT game_id, home_team, away_team, start_time FROM games
-               WHERE season_type = 'regular' AND home_points IS NULL"""
+               WHERE home_points IS NULL"""
         ).fetchall()
     now = datetime.now(timezone.utc)
     def team_key(name):

@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from app.database import DATABASE_PATH
 from app.pick_journal import PICK_PUBLICATION_WINDOW, active_pick, instant
 from app import value
+from app.database import current_season
 from app.strategy import load_strategy, total_reference_options
 from datetime import datetime, timedelta, timezone
 from math import ceil, erf, sqrt
@@ -101,7 +102,7 @@ async def lifespan(_: FastAPI):
             await worker
 
 
-app = FastAPI(title="NBA Picks 2026-2027", version="0.3.0", lifespan=lifespan)
+app = FastAPI(title="NBA Picks", version="0.3.0", lifespan=lifespan)
 TEMPLATE_PATH = Path(__file__).parent / "templates" / "index.html"
 COMBOS_TEMPLATE_PATH = Path(__file__).parent / "templates" / "combos.html"
 STATIC_PATH = Path(__file__).parent / "static"
@@ -112,16 +113,21 @@ LIVE_PATH = Path(__file__).resolve().parents[1] / "data" / "live.json"
 app.mount("/static", StaticFiles(directory=STATIC_PATH), name="static")
 
 
+def page(path: Path) -> str:
+    season = current_season()
+    return path.read_text(encoding="utf-8").replace("{{saison}}", f"{season - 1}–{season}")
+
+
 @app.get("/", response_class=HTMLResponse)
 def home() -> str:
     """Serve the daily NBA dashboard."""
-    return TEMPLATE_PATH.read_text(encoding="utf-8")
+    return page(TEMPLATE_PATH)
 
 
 @app.get("/combos", response_class=HTMLResponse)
 def combos_page() -> str:
     """Serve the combos page."""
-    return COMBOS_TEMPLATE_PATH.read_text(encoding="utf-8")
+    return page(COMBOS_TEMPLATE_PATH)
 
 
 @app.get("/paris", response_class=HTMLResponse)
@@ -161,7 +167,7 @@ def paris_add(game_id: str = Body(...), side: str = Body(...), odds: float = Bod
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "stage": "nba-daily-board-v6"}
+    return {"status": "ok", "stage": "nba-daily-board-v7"}
 
 
 @app.get("/api/picks")
@@ -182,8 +188,7 @@ def picks() -> dict:
             FROM games g
             LEFT JOIN live_game_snapshots l ON l.game_id = g.game_id
             LEFT JOIN published_picks p ON p.game_id = g.game_id AND p.market = 'daily_board'
-            WHERE g.season = '2027' AND g.season_type = 'regular'
-              AND g.game_date BETWEEN ? AND ?
+            WHERE g.game_date BETWEEN ? AND ?
             ORDER BY g.game_date, g.start_time, g.game_id
         """, (yesterday, dates[-1])).fetchall()
 
@@ -269,14 +274,14 @@ def picks() -> dict:
 
 @app.get("/api/calendar")
 def calendar() -> dict:
-    """Return every scheduled regular-season game kept in the local database."""
+    """Return every scheduled game of the current season kept in the local database."""
     import sqlite3
 
     with sqlite3.connect(DATABASE_PATH) as connection:
         rows = connection.execute(
             """SELECT game_id, game_date, start_time, home_team, away_team, home_points, away_points
-               FROM games WHERE season = '2027' AND season_type = 'regular'
-               ORDER BY game_date, start_time, game_id"""
+               FROM games WHERE season = ?
+               ORDER BY game_date, start_time, game_id""", (str(current_season()),)
         ).fetchall()
     return {"games": [{"game_id": row[0], "date": row[1], "start_time": row[2], "home_team": row[3], "away_team": row[4], "home_points": row[5], "away_points": row[6]} for row in rows]}
 
@@ -297,8 +302,7 @@ def results(dates: str = "") -> dict:
                         g.home_points, g.away_points, l.status_state
                  FROM games g
                  LEFT JOIN live_game_snapshots l ON l.game_id = g.game_id
-                 WHERE g.season = '2027' AND g.season_type = 'regular'
-                   AND g.game_date IN ({placeholders})
+                 WHERE g.game_date IN ({placeholders})
                  ORDER BY g.game_date, g.start_time, g.game_id""",
             wanted,
         ).fetchall()
@@ -387,7 +391,7 @@ def upcoming() -> dict:
     with sqlite3.connect(DATABASE_PATH) as connection:
         rows = connection.execute(
             """SELECT game_id, game_date, start_time, away_team, home_team FROM games
-               WHERE season_type='regular' AND home_points IS NULL AND game_date >= ? AND game_date <= ?
+               WHERE home_points IS NULL AND game_date >= ? AND game_date <= ?
                ORDER BY game_date, start_time, game_id""", (start, end)
         ).fetchall()
     return {"games": [{"game_id": r[0], "date": r[1], "start_time": r[2], "away_team": r[3], "home_team": r[4]} for r in rows if active_pick({"start_time": r[2]}, datetime.now(timezone.utc))]}

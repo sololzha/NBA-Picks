@@ -1,6 +1,6 @@
 """python -m unittest tests.test_value"""
 from contextlib import closing
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 import sqlite3
 from tempfile import TemporaryDirectory
@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from app import value
+from app.database import current_season
 
 NOW = datetime(2026, 12, 23, 18, tzinfo=timezone.utc)
 START = NOW + timedelta(hours=6)
@@ -101,6 +102,18 @@ class ValueTest(unittest.TestCase):
             self.assertEqual(db.execute("SELECT book, home FROM quotes").fetchall(), [("pinnacle", 1.8)])
         self.finish(110, 100)
         self.assertIsNotNone(value.dashboard(START + timedelta(hours=3))["bets"][0]["clv"])
+
+    def test_postponed_game_is_voided(self):
+        self.run_sync(event((2.2, 1.7)))
+        self.assertEqual(value.dashboard(START + timedelta(hours=3))["bets"][0]["outcome"], "en attente")
+        self.assertEqual(value.dashboard(START + timedelta(days=3))["bets"][0]["outcome"], "annulé")
+        with closing(sqlite3.connect(self.games)) as db, db:
+            db.execute("UPDATE games SET start_time=?, home_points=1, away_points=0", ((START + timedelta(days=9)).isoformat(),))
+        report = value.dashboard(START + timedelta(days=10))
+        self.assertEqual((report["bets"][0]["outcome"], report["summaries"]["auto"]["settled"]), ("annulé", 0))
+
+    def test_season_changes_in_september(self):
+        self.assertEqual([current_season(date(*d)) for d in ((2026, 12, 23), (2027, 6, 20), (2027, 9, 1))], [2027, 2027, 2028])
 
     def test_conclusions(self):
         good, bad, unsure = ({"low": a, "high": b} for a, b in ((.01, .03), (-.03, -.01), (-.01, .02)))

@@ -88,7 +88,7 @@ def main(as_of: str, limit: int | None = None, game_ids: list[str] | None = None
         scheduled = connection.execute(f"""
             SELECT g.game_id, g.game_date, g.start_time, g.home_team, g.away_team, g.season
             FROM games g LEFT JOIN live_game_snapshots l ON g.game_id = l.game_id
-            WHERE g.season_type = 'regular' AND g.home_points IS NULL AND {criteria}
+            WHERE g.home_points IS NULL AND {criteria}
               AND lower(coalesce(l.status_state, 'pre')) NOT IN ('in', 'live', 'in_progress', 'post')
             ORDER BY g.game_date, g.start_time, g.game_id
         """, params).fetchall()

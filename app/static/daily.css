@@ -852,3 +852,6 @@ html[data-theme="dark"] .row-sim-trigger.sim-btn:hover {
 .combo-card .combo-leg span { display: none; }
 .combo-card .combo-leg { padding: 4px 8px; }
 
+/* Paris du jour : tous visibles ; une seule case de pick par match */
+.combo-card .combo-legs { flex-wrap: wrap; overflow: visible; }
+.row-picks { grid-template-columns: minmax(0, 1fr); }

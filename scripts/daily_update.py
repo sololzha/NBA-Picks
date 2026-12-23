@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from app.database import current_season
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -37,7 +39,7 @@ def main() -> None:
     parser.add_argument("--skip-odds", action="store_true")
     args = parser.parse_args()
     refresh("scripts.generate_picks")
-    if not args.skip_download and refresh("scripts.download_hoopr_schedules", "2027"):
+    if not args.skip_download and refresh("scripts.download_hoopr_schedules", str(current_season())):
         refresh("scripts.import_hoopr_schedules")
     refresh("scripts.init_db")
     refresh("scripts.sync_injuries")

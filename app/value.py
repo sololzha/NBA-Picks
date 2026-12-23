@@ -23,7 +23,7 @@ PAPER_PATH = DATABASE_PATH.with_name("paper_bets.db")
 KEY_NAME = "THE_ODDS_API_KEY"
 API_URL = "https://api.the-odds-api.com/v4/sports/basketball_nba/odds/"
 REFERENCE = "pinnacle"
-FRENCH_BOOKS = {"betclic_fr": "Betclic", "winamax_fr": "Winamax", "unibet_fr": "Unibet", "pmu_fr": "PMU"}
+FRENCH_BOOKS = {"betclic_fr": "Betclic", "winamax_fr": "Winamax", "unibet_fr": "Unibet", "pmu_fr": "PMU", "netbet_fr": "NetBet"}
 
 MIN_EDGE = .03            # avantage minimum sur le prix juste
 MAX_EDGE = .15            # au-delà, une cote périmée est plus probable qu'une vraie occasion
@@ -33,6 +33,7 @@ WINDOW = timedelta(hours=24)
 CLOSING_WINDOW = timedelta(minutes=90)  # dernière cote Pinnacle acceptée comme clôture
 SYNC_EVERY = timedelta(hours=3)
 CREDIT_RESERVE = 20
+POSTPONED_AFTER = timedelta(hours=36)
 FIRST_CHECK, FINAL_CHECK = 100, 300
 
 SCHEMA = """
@@ -171,6 +172,8 @@ def opportunities(connection, now) -> list[dict]:
         reference = books.get(REFERENCE)
         if reference:
             row["reference"] = reference
+            raw_home, raw_away = 1 / reference["home"], 1 / reference["away"]
+            row["market_home_probability"] = raw_home / (raw_home + raw_away)
             try:
                 fair = dict(zip(("home", "away"), fair_probabilities(reference["home"], reference["away"])))
             except ValueError:
@@ -316,7 +319,7 @@ def conclusion(settled: int, clv: dict | None, clv_count: int) -> dict:
     return {"code": "avantage", "text": "Avantage probable sur la cote de clôture. Ce n'est pas une garantie de gain."}
 
 
-def journal(connection) -> dict:
+def journal(connection, now) -> dict:
     connection.row_factory = sqlite3.Row
     bets = [dict(row) for row in connection.execute("SELECT * FROM bets ORDER BY placed_at DESC, bet_id DESC")]
     connection.row_factory = None
@@ -325,14 +328,24 @@ def journal(connection) -> dict:
             row = games_db.execute("SELECT home_team, away_team, start_time, home_points, away_points FROM games WHERE game_id=?",
                                    (bet["game_id"],)).fetchone()
             bet.update(match=bet["game_id"], start_time=None, outcome="en attente", profit=None, clv=None)
+            placed = instant(bet["placed_at"])
             if row is None:
+                if now - placed > POSTPONED_AFTER:
+                    bet["outcome"] = "annulé"
                 continue
             home, away, start, home_points, away_points = row
             bet.update(match=f"{away} - {home}", start_time=start)
+            tipoff = instant(start)
+            # Match déplacé ou jamais joué : le pari ne compte pas dans le bilan.
+            if tipoff and tipoff - placed > POSTPONED_AFTER:
+                bet["outcome"] = "annulé"
+                continue
             if home_points is None or away_points is None:
+                if tipoff and now - tipoff > POSTPONED_AFTER:
+                    bet["outcome"] = "annulé"
                 continue
             won = bet["selection"] == (home if home_points > away_points else away)
-            fair = closing_probability(connection, bet, home, instant(start)) if instant(start) else None
+            fair = closing_probability(connection, bet, home, tipoff) if tipoff else None
             bet.update(outcome="gagné" if won else "perdu", profit=bet["odds"] - 1 if won else -1.0,
                        clv=bet["odds"] * fair - 1 if fair else None)
     summaries = {}
@@ -352,7 +365,7 @@ def dashboard(now=None) -> dict:
     now = now or datetime.now(timezone.utc)
     with closing(connect()) as connection:
         state = get_state(connection)
-        return {"games": opportunities(connection, now), **journal(connection),
+        return {"games": opportunities(connection, now), **journal(connection, now),
                 "sync": {"has_key": api_key() is not None, "last_success": state.get("last_success"),
                          "remaining": state.get("remaining"), "message": state.get("message")},
                 "rules": {"min_edge": MIN_EDGE, "max_odds": MAX_ODDS, "first_check": FIRST_CHECK, "final_check": FINAL_CHECK}}

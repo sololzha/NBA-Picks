@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: write
+      issues: write
       pages: write
       id-token: write
     environment:
@@ -117,3 +118,13 @@ jobs:
       - name: Publier le site
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Prévenir en cas de panne
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITRE: "Mise à jour du site en panne"
+        run: |
+          deja=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --json title -q '.[].title' | grep -cxF "$TITRE" || true)
+          if [ "$deja" = 0 ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" --title "$TITRE" --body "@$GITHUB_REPOSITORY_OWNER La mise à jour automatique a échoué. Détails : $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
