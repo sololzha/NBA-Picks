@@ -1,32 +1,6 @@
 {
   "games": [
     {
-      "game_id": "hoopr:401910171",
-      "match": "Dallas Mavericks - Golden State Warriors",
-      "home": "Golden State Warriors",
-      "away": "Dallas Mavericks",
-      "start_time": "2026-12-23T03:30:00+00:00",
-      "best": {
-        "selection": "Dallas Mavericks",
-        "book": "Unibet",
-        "odds": 1.63,
-        "fair_probability": 0.5866336633663367,
-        "fresh": true,
-        "edge": -0.04378712871287127,
-        "code": "non",
-        "text": "Perdant sur la durée à cette cote.",
-        "target_odds": 1.7557805907172994
-      },
-      "fresh": true,
-      "reference": {
-        "home": 2.37,
-        "away": 1.67,
-        "updated_at": "2026-12-23T01:04:50+00:00",
-        "captured_at": "2026-12-23T01:05:04.168707+00:00"
-      },
-      "market_home_probability": 0.4133663366336633
-    },
-    {
       "game_id": "hoopr:401910172",
       "match": "Detroit Pistons - Atlanta Hawks",
       "home": "Atlanta Hawks",
@@ -41,8 +15,25 @@
       "home": "Orlando Magic",
       "away": "Charlotte Hornets",
       "start_time": "2026-12-24T00:00:00+00:00",
-      "best": null,
-      "fresh": false
+      "best": {
+        "selection": "Orlando Magic",
+        "book": "Betclic",
+        "odds": 1.63,
+        "fair_probability": 0.581453634085213,
+        "fresh": true,
+        "edge": -0.05223057644110285,
+        "code": "non",
+        "text": "Perdant sur la durée à cette cote.",
+        "target_odds": 1.7714224137931036
+      },
+      "fresh": true,
+      "reference": {
+        "home": 1.67,
+        "away": 2.32,
+        "updated_at": "2026-12-23T07:10:45+00:00",
+        "captured_at": "2026-12-23T07:10:46.434947+00:00"
+      },
+      "market_home_probability": 0.581453634085213
     },
     {
       "game_id": "hoopr:401910174",
@@ -59,8 +50,25 @@
       "home": "Boston Celtics",
       "away": "Portland Trail Blazers",
       "start_time": "2026-12-24T00:30:00+00:00",
-      "best": null,
-      "fresh": false
+      "best": {
+        "selection": "Boston Celtics",
+        "book": "Betclic",
+        "odds": 1.23,
+        "fair_probability": 0.7693726937269373,
+        "fresh": true,
+        "edge": -0.05367158671586714,
+        "code": "non",
+        "text": "Perdant sur la durée à cette cote.",
+        "target_odds": 1.3387529976019186
+      },
+      "fresh": true,
+      "reference": {
+        "home": 1.25,
+        "away": 4.17,
+        "updated_at": "2026-12-23T07:10:45+00:00",
+        "captured_at": "2026-12-23T07:10:46.434947+00:00"
+      },
+      "market_home_probability": 0.7693726937269373
     },
     {
       "game_id": "hoopr:401910176",
@@ -68,8 +76,25 @@
       "home": "Brooklyn Nets",
       "away": "San Antonio Spurs",
       "start_time": "2026-12-24T00:30:00+00:00",
-      "best": null,
-      "fresh": false
+      "best": {
+        "selection": "San Antonio Spurs",
+        "book": "Betclic",
+        "odds": 1.17,
+        "fair_probability": 0.8089887640449438,
+        "fresh": true,
+        "edge": -0.05348314606741578,
+        "code": "non",
+        "text": "Perdant sur la durée à cette cote.",
+        "target_odds": 1.2731944444444445
+      },
+      "fresh": true,
+      "reference": {
+        "home": 5.04,
+        "away": 1.19,
+        "updated_at": "2026-12-23T07:10:45+00:00",
+        "captured_at": "2026-12-23T07:10:46.434947+00:00"
+      },
+      "market_home_probability": 0.19101123595505615
     },
     {
       "game_id": "hoopr:401910177",
@@ -77,8 +102,25 @@
       "home": "Miami Heat",
       "away": "Chicago Bulls",
       "start_time": "2026-12-24T00:30:00+00:00",
-      "best": null,
-      "fresh": false
+      "best": {
+        "selection": "Miami Heat",
+        "book": "Betclic",
+        "odds": 1.28,
+        "fair_probability": 0.7430830039525692,
+        "fresh": true,
+        "edge": -0.048853754940711425,
+        "code": "non",
+        "text": "Perdant sur la durée à cette cote.",
+        "target_odds": 1.3861170212765956
+      },
+      "fresh": true,
+      "reference": {
+        "home": 1.3,
+        "away": 3.76,
+        "updated_at": "2026-12-23T07:10:45+00:00",
+        "captured_at": "2026-12-23T07:10:46.434947+00:00"
+      },
+      "market_home_probability": 0.7430830039525692
     },
     {
       "game_id": "hoopr:401910178",
@@ -86,8 +128,25 @@
       "home": "New York Knicks",
       "away": "Utah Jazz",
       "start_time": "2026-12-24T00:30:00+00:00",
-      "best": null,
-      "fresh": false
+      "best": {
+        "selection": "Utah Jazz",
+        "book": "PMU",
+        "odds": 3.6,
+        "fair_probability": 0.26765395223710536,
+        "fresh": true,
+        "edge": -0.036445771946420624,
+        "code": "non",
+        "text": "Perdant sur la durée à cette cote.",
+        "target_odds": 3.8482525342557197
+      },
+      "fresh": true,
+      "reference": {
+        "home": 1.34,
+        "away": 3.45,
+        "updated_at": "2026-12-23T07:10:45+00:00",
+        "captured_at": "2026-12-23T07:10:46.434947+00:00"
+      },
+      "market_home_probability": 0.7202505219206681
     },
     {
       "game_id": "hoopr:401910179",
@@ -95,8 +154,25 @@
       "home": "Philadelphia 76ers",
       "away": "Houston Rockets",
       "start_time": "2026-12-24T00:30:00+00:00",
-      "best": null,
-      "fresh": false
+      "best": {
+        "selection": "Houston Rockets",
+        "book": "Betclic",
+        "odds": 1.38,
+        "fair_probability": 0.6772009029345373,
+        "fresh": true,
+        "edge": -0.06546275395033863,
+        "code": "non",
+        "text": "Perdant sur la durée à cette cote.",
+        "target_odds": 1.5209666666666666
+      },
+      "fresh": true,
+      "reference": {
+        "home": 3.0,
+        "away": 1.43,
+        "updated_at": "2026-12-23T07:10:45+00:00",
+        "captured_at": "2026-12-23T07:10:46.434947+00:00"
+      },
+      "market_home_probability": 0.3227990970654627
     },
     {
       "game_id": "hoopr:401910180",
@@ -113,8 +189,25 @@
       "home": "Milwaukee Bucks",
       "away": "Minnesota Timberwolves",
       "start_time": "2026-12-24T01:00:00+00:00",
-      "best": null,
-      "fresh": false
+      "best": {
+        "selection": "Minnesota Timberwolves",
+        "book": "Betclic",
+        "odds": 1.2,
+        "fair_probability": 0.7853403141361256,
+        "fresh": true,
+        "edge": -0.05759162303664933,
+        "code": "non",
+        "text": "Perdant sur la durée à cette cote.",
+        "target_odds": 1.3115333333333334
+      },
+      "fresh": true,
+      "reference": {
+        "home": 4.5,
+        "away": 1.23,
+        "updated_at": "2026-12-23T07:10:45+00:00",
+        "captured_at": "2026-12-23T07:10:46.434947+00:00"
+      },
+      "market_home_probability": 0.21465968586387432
     },
     {
       "game_id": "hoopr:401910182",
@@ -122,6 +215,76 @@
       "home": "New Orleans Pelicans",
       "away": "Oklahoma City Thunder",
       "start_time": "2026-12-24T01:00:00+00:00",
+      "best": null,
+      "fresh": false
+    },
+    {
+      "game_id": "hoopr:401910183",
+      "match": "Indiana Pacers - Phoenix Suns",
+      "home": "Phoenix Suns",
+      "away": "Indiana Pacers",
+      "start_time": "2026-12-24T02:00:00+00:00",
+      "best": {
+        "selection": "Indiana Pacers",
+        "book": "PMU",
+        "odds": 2.15,
+        "fair_probability": 0.4325809863298271,
+        "fresh": true,
+        "edge": -0.06995087939087175,
+        "code": "non",
+        "text": "Perdant sur la durée à cette cote.",
+        "target_odds": 2.3810570333636045
+      },
+      "fresh": true,
+      "reference": {
+        "home": 1.72,
+        "away": 2.23,
+        "updated_at": "2026-12-23T07:10:45+00:00",
+        "captured_at": "2026-12-23T07:10:46.434947+00:00"
+      },
+      "market_home_probability": 0.5645569620253165
+    },
+    {
+      "game_id": "hoopr:401910184",
+      "match": "Denver Nuggets - Los Angeles Lakers",
+      "home": "Los Angeles Lakers",
+      "away": "Denver Nuggets",
+      "start_time": "2026-12-24T03:00:00+00:00",
+      "best": {
+        "selection": "Los Angeles Lakers",
+        "book": "PMU",
+        "odds": 1.49,
+        "fair_probability": 0.6298076923076923,
+        "fresh": true,
+        "edge": -0.0615865384615385,
+        "code": "non",
+        "text": "Perdant sur la durée à cette cote.",
+        "target_odds": 1.6354198473282444
+      },
+      "fresh": true,
+      "reference": {
+        "home": 1.54,
+        "away": 2.62,
+        "updated_at": "2026-12-23T07:10:45+00:00",
+        "captured_at": "2026-12-23T07:10:46.434947+00:00"
+      },
+      "market_home_probability": 0.6298076923076923
+    },
+    {
+      "game_id": "hoopr:401910185",
+      "match": "Dallas Mavericks - Sacramento Kings",
+      "home": "Sacramento Kings",
+      "away": "Dallas Mavericks",
+      "start_time": "2026-12-24T03:00:00+00:00",
+      "best": null,
+      "fresh": false
+    },
+    {
+      "game_id": "hoopr:401910186",
+      "match": "Golden State Warriors - LA Clippers",
+      "home": "LA Clippers",
+      "away": "Golden State Warriors",
+      "start_time": "2026-12-24T03:30:00+00:00",
       "best": null,
       "fresh": false
     }
@@ -157,9 +320,9 @@
   },
   "sync": {
     "has_key": true,
-    "last_success": "2026-12-23T01:05:04.168707+00:00",
-    "remaining": "498",
-    "message": "8 match(s) relevé(s), 0 pari(s) fictif(s) ajouté(s)."
+    "last_success": "2026-12-23T07:10:46.434947+00:00",
+    "remaining": "496",
+    "message": "15 match(s) relevé(s), 0 pari(s) fictif(s) ajouté(s)."
   },
   "rules": {
     "min_edge": 0.03,
