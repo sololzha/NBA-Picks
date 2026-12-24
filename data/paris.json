@@ -1,5 +1,58 @@
 {
-  "games": [],
+  "games": [
+    {
+      "game_id": "hoopr:401909097",
+      "match": "San Antonio Spurs - New York Knicks",
+      "home": "New York Knicks",
+      "away": "San Antonio Spurs",
+      "start_time": "2026-12-25T17:00:00+00:00",
+      "best": {
+        "selection": "San Antonio Spurs",
+        "book": "Winamax",
+        "odds": 1.48,
+        "fair_probability": 0.6533957845433255,
+        "fresh": true,
+        "edge": -0.03297423887587836,
+        "code": "non",
+        "text": "Perdant sur la durée à cette cote.",
+        "target_odds": 1.5763799283154123
+      },
+      "fresh": true,
+      "reference": {
+        "home": 2.79,
+        "away": 1.48,
+        "updated_at": "2026-12-24T21:15:24+00:00",
+        "captured_at": "2026-12-24T21:15:28.344710+00:00"
+      },
+      "market_home_probability": 0.34660421545667447
+    },
+    {
+      "game_id": "hoopr:401909098",
+      "match": "Miami Heat - Boston Celtics",
+      "home": "Boston Celtics",
+      "away": "Miami Heat",
+      "start_time": "2026-12-25T19:30:00+00:00",
+      "best": {
+        "selection": "Boston Celtics",
+        "book": "Winamax",
+        "odds": 1.43,
+        "fair_probability": 0.6712328767123288,
+        "fresh": true,
+        "edge": -0.04013698630136986,
+        "code": "non",
+        "text": "Perdant sur la durée à cette cote.",
+        "target_odds": 1.5344897959183674
+      },
+      "fresh": true,
+      "reference": {
+        "home": 1.44,
+        "away": 2.94,
+        "updated_at": "2026-12-24T21:15:24+00:00",
+        "captured_at": "2026-12-24T21:15:28.344710+00:00"
+      },
+      "market_home_probability": 0.6712328767123288
+    }
+  ],
   "bets": [],
   "summaries": {
     "auto": {
@@ -31,9 +84,9 @@
   },
   "sync": {
     "has_key": true,
-    "last_success": "2026-12-24T01:51:35.872522+00:00",
-    "remaining": "494",
-    "message": "4 match(s) relevé(s), 0 pari(s) fictif(s) ajouté(s)."
+    "last_success": "2026-12-24T21:15:28.344710+00:00",
+    "remaining": "493",
+    "message": "2 match(s) relevé(s), 0 pari(s) fictif(s) ajouté(s)."
   },
   "rules": {
     "min_edge": 0.03,
