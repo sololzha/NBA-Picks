@@ -9,22 +9,22 @@
       "best": {
         "selection": "San Antonio Spurs",
         "book": "Winamax",
-        "odds": 1.48,
-        "fair_probability": 0.6533957845433255,
+        "odds": 1.47,
+        "fair_probability": 0.655011655011655,
         "fresh": true,
-        "edge": -0.03297423887587836,
+        "edge": -0.03713286713286712,
         "code": "non",
         "text": "Perdant sur la durée à cette cote.",
-        "target_odds": 1.5763799283154123
+        "target_odds": 1.572491103202847
       },
       "fresh": true,
       "reference": {
-        "home": 2.79,
+        "home": 2.81,
         "away": 1.48,
-        "updated_at": "2026-12-24T21:15:24+00:00",
-        "captured_at": "2026-12-24T21:15:28.344710+00:00"
+        "updated_at": "2026-12-25T01:45:27+00:00",
+        "captured_at": "2026-12-25T01:45:34.112079+00:00"
       },
-      "market_home_probability": 0.34660421545667447
+      "market_home_probability": 0.344988344988345
     },
     {
       "game_id": "hoopr:401909098",
@@ -36,21 +36,73 @@
         "selection": "Boston Celtics",
         "book": "Winamax",
         "odds": 1.43,
-        "fair_probability": 0.6712328767123288,
+        "fair_probability": 0.6689497716894978,
         "fresh": true,
-        "edge": -0.04013698630136986,
+        "edge": -0.04340182648401825,
         "code": "non",
         "text": "Perdant sur la durée à cette cote.",
-        "target_odds": 1.5344897959183674
+        "target_odds": 1.5397269624573378
       },
       "fresh": true,
       "reference": {
-        "home": 1.44,
-        "away": 2.94,
-        "updated_at": "2026-12-24T21:15:24+00:00",
-        "captured_at": "2026-12-24T21:15:28.344710+00:00"
+        "home": 1.45,
+        "away": 2.93,
+        "updated_at": "2026-12-25T01:45:27+00:00",
+        "captured_at": "2026-12-25T01:45:34.112079+00:00"
       },
-      "market_home_probability": 0.6712328767123288
+      "market_home_probability": 0.6689497716894978
+    },
+    {
+      "game_id": "hoopr:401909099",
+      "match": "Philadelphia 76ers - Los Angeles Lakers",
+      "home": "Los Angeles Lakers",
+      "away": "Philadelphia 76ers",
+      "start_time": "2026-12-25T22:00:00+00:00",
+      "best": {
+        "selection": "Los Angeles Lakers",
+        "book": "Winamax",
+        "odds": 1.94,
+        "fair_probability": 0.4906208581506222,
+        "fresh": true,
+        "edge": -0.04819553518779296,
+        "code": "non",
+        "text": "Perdant sur la durée à cette cote.",
+        "target_odds": 2.099380780267982
+      },
+      "fresh": true,
+      "reference": {
+        "home": 1.98,
+        "away": 1.91,
+        "updated_at": "2026-12-25T01:45:27+00:00",
+        "captured_at": "2026-12-25T01:45:34.112079+00:00"
+      },
+      "market_home_probability": 0.4910025706940874
+    },
+    {
+      "game_id": "hoopr:401909100",
+      "match": "Oklahoma City Thunder - Minnesota Timberwolves",
+      "home": "Minnesota Timberwolves",
+      "away": "Oklahoma City Thunder",
+      "start_time": "2026-12-26T01:00:00+00:00",
+      "best": {
+        "selection": "Minnesota Timberwolves",
+        "book": "Winamax",
+        "odds": 1.5,
+        "fair_probability": 0.6421800947867298,
+        "fresh": true,
+        "edge": -0.03672985781990534,
+        "code": "non",
+        "text": "Perdant sur la durée à cette cote.",
+        "target_odds": 1.6039114391143914
+      },
+      "fresh": true,
+      "reference": {
+        "home": 1.51,
+        "away": 2.71,
+        "updated_at": "2026-12-25T01:45:27+00:00",
+        "captured_at": "2026-12-25T01:45:34.112079+00:00"
+      },
+      "market_home_probability": 0.6421800947867298
     }
   ],
   "bets": [],
@@ -84,9 +136,9 @@
   },
   "sync": {
     "has_key": true,
-    "last_success": "2026-12-24T21:15:28.344710+00:00",
-    "remaining": "493",
-    "message": "2 match(s) relevé(s), 0 pari(s) fictif(s) ajouté(s)."
+    "last_success": "2026-12-25T01:45:34.112079+00:00",
+    "remaining": "492",
+    "message": "4 match(s) relevé(s), 0 pari(s) fictif(s) ajouté(s)."
   },
   "rules": {
     "min_edge": 0.03,
